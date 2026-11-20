@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Arithmetic のモジュール分け</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; background: #111; color: #eee; line-height: 1.55; }
+    h1 { font-size: 26px; margin-bottom: 8px; }
+    h2 { font-size: 20px; margin: 28px 0 8px; border-bottom: 1px solid #444; padding-bottom: 4px; }
+    h3 { font-size: 16px; margin: 20px 0 8px; }
+    p, li { max-width: 900px; }
+    table { border-collapse: collapse; margin: 8px 0 16px; }
+    th, td { border: 1px solid #444; padding: 6px 10px; text-align: left; vertical-align: top; }
+    th { background: #222; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    code { background: #222; padding: 1px 4px; border-radius: 3px; }
+    .bad { color: #f88; }
+    .ok { color: #8d8; }
+    .note { color: #aaa; font-size: 14px; }
+    .grid { display: flex; flex-wrap: wrap; gap: 20px; }
+    figure { margin: 0; width: 320px; }
+    video, img.scene { width: 320px; height: 320px; background: #000; display: block; object-fit: contain; }
+    img.legend { width: 580px; max-width: 100%; background: #111; display: block; }
+    figure.wide { width: min(580px, 100%); }
+    figcaption { font-size: 14px; margin-top: 8px; }
+    a { color: #9cf; }
+  </style>
+</head>
+<body>
+  <h1>Arithmetic のモジュール分け</h1>
+  <p><a href="panda-table.html">付け替え表</a>の Arithmetic のうち、いちばん弱かった <code>B2 + A0 − A2 → B0</code> を直したページ。LoRA を挿す層は変えていない。足し引きするときに、目・言葉・手で見る adapter を分けた。2026-11-21。50 配置・seed 7・300 ステップ。</p>
+
+  <h2>やるべきタスク</h2>
+  <p><b>B0</b>：UR5e（手先は Franka）で、赤いスープ缶を左のカゴへ。言語は <code>pick up the alphabet soup and place it in the basket</code>。サラダドレッシングは置いたまま。</p>
+  <figure class="wide">
+    <img class="legend" src="panda-table/objects.png" alt="スープ缶とサラダドレッシング" />
+    <figcaption>左がスープ缶（取る）、右がサラダドレッシング（置いたまま）。</figcaption>
+  </figure>
+
+  <h2>何をしたか</h2>
+  <p>学習時の LoRA 配置は同じ。A0 / A2 / B0 / B2 は vision 81、language 126、action 126 の 333 モジュールに LoRA がある。変えたのは合成だけ。</p>
+  <p>等係数は全部の層に同じ式を書く。</p>
+  <p><code>W' = W + 2 (ΔB2 + ΔA0 − ΔA2)</code></p>
+  <p>2 は α/r = 32/16。行き先の B0 重みは使わない。成功ラベルも使わない。評価のとき分かっているのは、ロボットが UR であることと、プロンプトがスープであることだけ。</p>
+  <p>split は軸ごとに見てよい adapter を決める。</p>
+  <table>
+    <tr><th>モジュール</th><th>ヒント</th><th>足すもの</th><th>足さないもの</th></tr>
+    <tr><td>vision（目）</td><td>今は UR</td><td><code>ΔB2</code>（同じ体・別タスク）</td><td><code>ΔA0 − ΔA2</code>（Franka の見た目）</td></tr>
+    <tr><td>language（言葉）</td><td>今はスープ</td><td><code>ΔA0</code>（同じタスク・別体）</td><td>B2 のサラダ用言語</td></tr>
+    <tr><td>action（手）</td><td>UR の動きでスープ</td><td><code>ΔB2 + ΔA0 − ΔA2</code></td><td>目に同じ差分を足すこと</td></tr>
+  </table>
+  <p>つまり目は UR のまま、言葉はスープのまま、手だけアナロジーする。AdaMerging の entropy 係数は使っていない。</p>
+
+  <h2>結果</h2>
+  <p>大きい数字はこのページの成功（公式 <b>または</b> 幾何 in_basket）。括弧は LIBERO の公式。数え方は <a href="panda-table.html">付け替え表</a>と同じ。</p>
+  <table>
+    <tr>
+      <th>手法</th>
+      <th>目</th>
+      <th>言葉</th>
+      <th>手</th>
+      <th>B0 成功</th>
+    </tr>
+    <tr>
+      <th>等係数算術</th>
+      <td>全部に <code>B2+A0−A2</code></td>
+      <td>同じ</td>
+      <td>同じ</td>
+      <td class="num ok">1/50<br><span class="note">公式 0</span></td>
+    </tr>
+    <tr>
+      <th>vis0</th>
+      <td><code>ΔB2</code> だけ</td>
+      <td>まだ <code>B2+A0−A2</code></td>
+      <td><code>B2+A0−A2</code></td>
+      <td class="num ok">2/50<br><span class="note">公式 0</span></td>
+    </tr>
+    <tr>
+      <th>base_vis</th>
+      <td>π0.5 のまま（LoRA なし）</td>
+      <td><code>B2+A0−A2</code></td>
+      <td><code>B2+A0−A2</code></td>
+      <td class="num bad">0/50</td>
+    </tr>
+    <tr>
+      <th>split</th>
+      <td><code>ΔB2</code></td>
+      <td><code>ΔA0</code></td>
+      <td><code>B2+A0−A2</code></td>
+      <td class="num ok"><b>31/50</b><br><span class="note">公式 29</span></td>
+    </tr>
+    <tr>
+      <th>A0 → B0（交差体）</th>
+      <td colspan="3">Franka スープを UR にそのまま載せる</td>
+      <td class="num ok">13/50<br><span class="note">公式 12</span></td>
+    </tr>
+    <tr>
+      <th>Oracle B0</th>
+      <td colspan="3">UR スープを学習した重み</td>
+      <td class="num ok">46/50<br><span class="note">公式 41</span></td>
+    </tr>
+  </table>
+  <p>等係数の 1 本は init 39 だけで、公式は 0。split は 31 本入り、うち 29 本は公式も成功。A0 を UR に載せるより高い。まだ Oracle には届かない。A2 向きと B2 向きの split はまだ回していない。</p>
+
+  <h2>条件</h2>
+  <table>
+    <tr><th>項目</th><th>内容</th></tr>
+    <tr><td>評価先</td><td>B0。UR5e + Franka の手。開始はその配置の Franka 手先</td></tr>
+    <tr><td>使う LoRA</td><td>B2（UR ドレッシング）、A0（Franka スープ）、A2（Franka ドレッシング）</td></tr>
+    <tr><td>使わない</td><td>B0 の重み、B0 のデモ、成功ラベルで係数を選ぶこと</td></tr>
+    <tr><td>ベース</td><td>π0.5。LoRA は α=32、r=16</td></tr>
+    <tr><td>正規化</td><td>physnorm。グリッパの数字は Franka の閉じ具合</td></tr>
+    <tr><td>本数</td><td>50 配置、seed 7、最大 300 ステップ</td></tr>
+    <tr><td>元の算術</td><td><code>arith_panda</code> は上書きしていない。split は別チェックポイント</td></tr>
+  </table>
+
+  <h2>動画</h2>
+  <p>等係数は 50 本中 44 本が缶をほぼ動かさない。持ち上げたのは 4 本。split は成功 31・失敗 19。</p>
+
+  <h3>等係数　B2+A0−A2 → B0　1/50（公式 0）</h3>
+  <div class="grid">
+    <figure>
+      <video src="split/vanilla_ok39.mp4" controls autoplay muted loop playsinline></video>
+      <figcaption><b>等係数　init 39　成功（公式は失敗）</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>ロボット：UR5e。手先は Franka。<br>実際：幾何ではカゴに入る。公式 predicate は失敗。50本のうちこの1本だけ。</figcaption>
+    </figure>
+    <figure>
+      <video src="split/vanilla_fail00.mp4" controls muted loop playsinline></video>
+      <figcaption><b>等係数　init 0　失敗</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>実際：缶に触れない。44本がこの形。</figcaption>
+    </figure>
+    <figure>
+      <video src="split/vanilla_near36.mp4" controls muted loop playsinline></video>
+      <figcaption><b>等係数　init 36　失敗（惜しい）</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>実際：持ち上げてカゴまで 12.5 cm。公式も幾何も失敗。</figcaption>
+    </figure>
+  </div>
+
+  <h3>split　目=B2　言葉=A0　手=算術　31/50（公式 29）</h3>
+  <div class="grid">
+    <figure>
+      <video src="split/ok00.mp4" controls muted loop playsinline></video>
+      <figcaption><b>split　init 0　成功</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>ロボット：UR5e。手先は Franka。<br>実際：缶をつかんでカゴに入った。公式も成功。<br>同じ init 0 の等係数は缶に触れない。</figcaption>
+    </figure>
+    <figure>
+      <video src="split/ok40.mp4" controls muted loop playsinline></video>
+      <figcaption><b>split　init 40　成功</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>実際：缶をつかんでカゴに入った。公式も成功。</figcaption>
+    </figure>
+    <figure>
+      <video src="split/fail03.mp4" controls muted loop playsinline></video>
+      <figcaption><b>split　init 3　失敗</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>実際：カゴに入らない。</figcaption>
+    </figure>
+    <figure>
+      <video src="split/fail49.mp4" controls muted loop playsinline></video>
+      <figcaption><b>split　init 49　失敗</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>実際：カゴに入らない。</figcaption>
+    </figure>
+  </div>
+</body>
+</html>
