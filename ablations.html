@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>B0 の Split ablation</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; background: #111; color: #eee; line-height: 1.55; }
+    h1 { font-size: 26px; margin-bottom: 8px; }
+    h2 { font-size: 20px; margin: 28px 0 8px; border-bottom: 1px solid #444; padding-bottom: 4px; }
+    h3 { font-size: 16px; margin: 20px 0 8px; }
+    p, li { max-width: 900px; }
+    table { border-collapse: collapse; margin: 8px 0 16px; }
+    th, td { border: 1px solid #444; padding: 6px 10px; text-align: left; vertical-align: top; }
+    th { background: #222; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    code { background: #222; padding: 1px 4px; border-radius: 3px; }
+    .bad { color: #f88; }
+    .ok { color: #8d8; }
+    .note { color: #aaa; font-size: 14px; }
+    .grid { display: flex; flex-wrap: wrap; gap: 20px; }
+    figure { margin: 0; width: 320px; }
+    video { width: 320px; height: 320px; background: #000; display: block; object-fit: contain; }
+    figcaption { font-size: 14px; margin-top: 8px; }
+    a { color: #9cf; }
+  </style>
+</head>
+<body>
+  <h1>B0 の Split ablation</h1>
+  <p><a href="split.html">モジュール分け</a>の続き。行き先は <code>B2 + A0 − A2 → B0</code>。UR5e（手先 Franka）で赤いスープ缶を左のカゴへ。50 配置・seed 7・300 ステップ。2026-11-24。大きい数字はこのページの成功（公式 <b>または</b> 幾何 in_basket）。括弧は LIBERO の公式。</p>
+  <p>Split は Vision=B2、Language=A0、Action=足し引き。下の行はそこから Vision か Language だけを変えたもの。init 0 はどの行も同じ開始配置。</p>
+
+  <h2>結果</h2>
+  <table>
+    <tr>
+      <th>名前</th>
+      <th>Vision</th>
+      <th>Language</th>
+      <th>Action</th>
+      <th>B0 成功</th>
+    </tr>
+    <tr>
+      <th>Language=Arith</th>
+      <td><code>ΔB2</code></td>
+      <td><code>B2+A0−A2</code></td>
+      <td><code>B2+A0−A2</code></td>
+      <td class="num bad">2/50<br><span class="note">公式 0</span></td>
+    </tr>
+    <tr>
+      <th>Vision=A0</th>
+      <td><code>ΔA0</code></td>
+      <td><code>ΔA0</code></td>
+      <td><code>B2+A0−A2</code></td>
+      <td class="num">11/50<br><span class="note">公式 9</span></td>
+    </tr>
+    <tr>
+      <th>Vision=W</th>
+      <td>π0.5 のまま</td>
+      <td><code>ΔA0</code></td>
+      <td><code>B2+A0−A2</code></td>
+      <td class="num ok">30/50<br><span class="note">公式 29</span></td>
+    </tr>
+    <tr>
+      <th>Language=W</th>
+      <td><code>ΔB2</code></td>
+      <td>π0.5 のまま</td>
+      <td><code>B2+A0−A2</code></td>
+      <td class="num bad">0/50<br><span class="note">公式 0</span></td>
+    </tr>
+    <tr>
+      <th>Action only</th>
+      <td>π0.5 のまま</td>
+      <td>π0.5 のまま</td>
+      <td><code>B2+A0−A2</code></td>
+      <td class="num bad">0/50<br><span class="note">公式 0</span></td>
+    </tr>
+    <tr>
+      <th>Split</th>
+      <td><code>ΔB2</code></td>
+      <td><code>ΔA0</code></td>
+      <td><code>B2+A0−A2</code></td>
+      <td class="num ok"><b>31/50</b><br><span class="note">公式 29</span></td>
+    </tr>
+  </table>
+  <p>Language を A0 にしたときだけ入る。Vision の B2 は 30→31 の +1。Language を外すか Action だけにすると 0。</p>
+
+  <h2>動画</h2>
+  <p>やるべきことはどれも同じ。赤いスープ缶を左のカゴへ。ロボットは UR5e、手先は Franka。</p>
+
+  <h3>Language=Arith　2/50（公式 0）</h3>
+  <p>Vision=B2。Language も Action も足し引き。</p>
+  <div class="grid">
+    <figure>
+      <video src="ablations/lang_arith_fail00.mp4" controls autoplay muted loop playsinline></video>
+      <figcaption><b>Language=Arith　init 0　失敗</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>実際：持ち上げるがカゴに入らない。公式も失敗。</figcaption>
+    </figure>
+    <figure>
+      <video src="ablations/lang_arith_ok28.mp4" controls muted loop playsinline></video>
+      <figcaption><b>Language=Arith　init 28　成功（公式は失敗）</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>実際：幾何ではカゴに入る。公式 predicate は失敗。50本のうちこの形は2本。</figcaption>
+    </figure>
+  </div>
+
+  <h3>Vision=A0　11/50（公式 9）</h3>
+  <p>Vision も Language も A0。Action だけ足し引き。</p>
+  <div class="grid">
+    <figure>
+      <video src="ablations/vision_a0_ok00.mp4" controls muted loop playsinline></video>
+      <figcaption><b>Vision=A0　init 0　成功</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>実際：缶をつかんでカゴに入った。公式も成功。<br>同じ init 0 の Language=Arith は持ち上げて失敗。</figcaption>
+    </figure>
+    <figure>
+      <video src="ablations/vision_a0_fail05.mp4" controls muted loop playsinline></video>
+      <figcaption><b>Vision=A0　init 5　失敗</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>実際：カゴに入らない。</figcaption>
+    </figure>
+  </div>
+
+  <h3>Vision=W　30/50（公式 29）</h3>
+  <p>Vision LoRA なし。Language=A0。Action は足し引き。</p>
+  <div class="grid">
+    <figure>
+      <video src="ablations/vision_w_fail00.mp4" controls muted loop playsinline></video>
+      <figcaption><b>Vision=W　init 0　失敗</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>実際：近づくが持ち上げない。同じ init 0 の Split は成功。</figcaption>
+    </figure>
+    <figure>
+      <video src="ablations/vision_w_ok01.mp4" controls muted loop playsinline></video>
+      <figcaption><b>Vision=W　init 1　成功</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>実際：缶をつかんでカゴに入った。公式も成功。</figcaption>
+    </figure>
+  </div>
+
+  <h3>Language=W　0/50（公式 0）</h3>
+  <p>Vision=B2。Language LoRA なし。Action は足し引き。</p>
+  <div class="grid">
+    <figure>
+      <video src="ablations/lang_w_fail00.mp4" controls muted loop playsinline></video>
+      <figcaption><b>Language=W　init 0　失敗</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>実際：缶に触れない。50本すべてこの形。</figcaption>
+    </figure>
+  </div>
+
+  <h3>Action only　0/50（公式 0）</h3>
+  <p>Vision も Language も π0.5 のまま。Action だけ足し引き。</p>
+  <div class="grid">
+    <figure>
+      <video src="ablations/action_only_fail00.mp4" controls muted loop playsinline></video>
+      <figcaption><b>Action only　init 0　失敗</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>実際：缶に触れない。50本すべてこの形。</figcaption>
+    </figure>
+  </div>
+
+  <h3>Split　31/50（公式 29）</h3>
+  <p>Vision=B2、Language=A0、Action=足し引き。</p>
+  <div class="grid">
+    <figure>
+      <video src="ablations/split_ok00.mp4" controls muted loop playsinline></video>
+      <figcaption><b>Split　init 0　成功</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>実際：缶をつかんでカゴに入った。公式も成功。<br>同じ init 0 の Vision=W は失敗。</figcaption>
+    </figure>
+    <figure>
+      <video src="ablations/split_fail03.mp4" controls muted loop playsinline></video>
+      <figcaption><b>Split　init 3　失敗</b><br>やるべきこと：赤いスープ缶を左のカゴへ。<br>実際：カゴに入らない。</figcaption>
+    </figure>
+  </div>
+</body>
+</html>
