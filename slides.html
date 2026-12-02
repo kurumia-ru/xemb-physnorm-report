@@ -23,12 +23,18 @@
     tr.hi td, tr.hi th { background: #fff3f3; }
     .w { background: #cfe8ff; padding: 1px 5px; border-radius: 3px; }
     .d { background: #f5c6d0; padding: 1px 5px; border-radius: 3px; }
-    .chart-wrap { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
-    .chart { display: flex; align-items: flex-end; gap: 4px; height: 280px; padding: 8px 8px 28px; border-bottom: 1px solid #ccc; min-width: 640px; flex: 1; }
+    .chart-wrap { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+    .plot { display: grid; grid-template-columns: 28px 1fr; grid-template-rows: auto auto; column-gap: 6px; flex: 1; min-width: 720px; }
+    .y-label { grid-column: 1; grid-row: 1; writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; justify-content: center; font-size: 13px; color: #333; white-space: nowrap; padding-bottom: 28px; }
+    .plot-main { grid-column: 2; grid-row: 1; display: flex; align-items: flex-end; }
+    .y-axis { position: relative; width: 22px; height: 240px; margin-bottom: 28px; flex-shrink: 0; }
+    .y-axis span { position: absolute; right: 0; font-size: 11px; color: #444; font-variant-numeric: tabular-nums; line-height: 1; transform: translateY(50%); }
+    .chart { display: flex; align-items: flex-end; gap: 4px; height: 240px; padding: 0 8px 28px; border-bottom: 1px solid #ccc; border-left: 1px solid #ccc; min-width: 640px; flex: 1; box-sizing: content-box; }
     .bar { width: 28px; background: #3b82f6; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
     .bar span.val { font-size: 11px; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
     .bar span.x { position: absolute; bottom: -22px; font-size: 11px; color: #444; }
-    .legend { font-size: 13px; color: #333; max-width: 280px; }
+    .x-label { grid-column: 2; grid-row: 2; text-align: center; font-size: 13px; color: #333; padding-top: 2px; }
+    .legend { font-size: 13px; color: #333; max-width: 280px; padding-top: 8px; }
     .legend code { background: #f0f0f0; padding: 1px 4px; border-radius: 3px; }
     .peak { outline: 2px solid #c2410c; }
   </style>
@@ -144,7 +150,18 @@
   <div class="card">
     <h3>Action についての検証　結果</h3>
     <div class="chart-wrap">
-      <div class="chart" role="img" aria-label="A0 の λ と公式成功率">
+      <div class="plot">
+        <div class="y-label">Success rate(/50)</div>
+        <div class="plot-main">
+          <div class="y-axis" aria-hidden="true">
+            <span style="bottom:240px">50</span>
+            <span style="bottom:192px">40</span>
+            <span style="bottom:144px">30</span>
+            <span style="bottom:96px">20</span>
+            <span style="bottom:48px">10</span>
+            <span style="bottom:0">0</span>
+          </div>
+          <div class="chart" role="img" aria-label="A0 の λ と公式成功率">
         <!-- 50 = 240px -->
         <div class="bar" style="height:106px"><span class="val">22</span><span class="x">0</span></div>
         <div class="bar" style="height:149px"><span class="val">31</span><span class="x">0.25</span></div>
@@ -167,6 +184,9 @@
         <div class="bar" style="height:2px"><span class="val">0</span><span class="x">4.5</span></div>
         <div class="bar" style="height:2px"><span class="val">0</span><span class="x">4.75</span></div>
         <div class="bar" style="height:2px"><span class="val">0</span><span class="x">5</span></div>
+          </div>
+        </div>
+        <div class="x-label">λ</div>
       </div>
       <div class="legend">
         <p><b>結果</b><br>最高は λ=0.5 と λ=1.25 で 32/50。<br>λ=1 の split は 28/50。<br>λ≥2.75 は 0。</p>
@@ -281,7 +301,18 @@
   <div class="card">
     <h3>Action についての検証　結果</h3>
     <div class="chart-wrap">
-      <div class="chart" role="img" aria-label="B0 の λ と公式成功率">
+      <div class="plot">
+        <div class="y-label">Success rate(/50)</div>
+        <div class="plot-main">
+          <div class="y-axis" aria-hidden="true">
+            <span style="bottom:240px">50</span>
+            <span style="bottom:192px">40</span>
+            <span style="bottom:144px">30</span>
+            <span style="bottom:96px">20</span>
+            <span style="bottom:48px">10</span>
+            <span style="bottom:0">0</span>
+          </div>
+          <div class="chart" role="img" aria-label="B0 の λ と公式成功率">
         <div class="bar" style="height:120px"><span class="val">25</span><span class="x">0</span></div>
         <div class="bar" style="height:154px"><span class="val">32</span><span class="x">0.25</span></div>
         <div class="bar" style="height:120px"><span class="val">25</span><span class="x">0.5</span></div>
@@ -303,6 +334,9 @@
         <div class="bar" style="height:2px"><span class="val">0</span><span class="x">4.5</span></div>
         <div class="bar" style="height:2px"><span class="val">0</span><span class="x">4.75</span></div>
         <div class="bar" style="height:2px"><span class="val">0</span><span class="x">5</span></div>
+          </div>
+        </div>
+        <div class="x-label">λ</div>
       </div>
       <div class="legend">
         <p><b>結果</b><br>0.5 ≤ λ ≤ 2.5 で増加。<br>2.5 ≤ λ ≤ 5 で減少。<br>最高は λ=2.5 で 47/50。</p>
