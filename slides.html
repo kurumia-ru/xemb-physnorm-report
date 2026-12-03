@@ -33,6 +33,9 @@
     .oracle { position: absolute; left: 8px; right: 8px; height: 0; border-top: 2px solid #dc2626; z-index: 3; pointer-events: none; bottom: calc(var(--plot-pad) + var(--n) / 50 * var(--plot-h)); }
     .oracle span { position: absolute; left: 4px; top: -16px; color: #dc2626; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.9); padding: 0 4px; line-height: 1.2; }
     .bar { width: 28px; background: #3b82f6; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; z-index: 1; }
+    .bar.green { background: #16a34a; }
+    h4.chart-title { font-size: 15px; margin: 4px 0 10px; font-weight: 600; }
+    .chart-wrap + h4.chart-title { margin-top: 28px; }
     .bar span.val { font-size: 11px; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
     .bar span.x { position: absolute; bottom: -22px; font-size: 11px; color: #444; }
     .x-label { grid-column: 2; grid-row: 2; text-align: center; font-size: 13px; color: #333; padding-top: 2px; }
@@ -61,7 +64,7 @@
       <li><a href="#a0">A0　スープ × Franka</a>
         <span class="sub">（<a href="#a0-compare">比較</a> · <a href="#a0-ablate">検証</a> · <a href="#a0-lambda">λ</a>）</span></li>
       <li><a href="#a2">A2　サラダ × Franka</a>
-        <span class="sub">（<a href="#a2-compare">比較</a> · <a href="#a2-ablate">検証</a> · <a href="#a2-lambda">λ</a>）</span></li>
+        <span class="sub">（<a href="#a2-compare">比較</a> · <a href="#a2-ablate">検証</a> · <a href="#a2-lambda">λ / μ</a>）</span></li>
       <li><a href="#b0">B0　スープ × UR5e</a>
         <span class="sub">（<a href="#b0-compare">比較</a> · <a href="#b0-ablate">検証</a> · <a href="#b0-lambda">λ</a>）</span></li>
       <li><a href="#b2">B2　サラダ × UR5e</a>
@@ -339,6 +342,7 @@
 
   <div class="card">
     <h3 id="a2-lambda">Action についての検証　結果</h3>
+    <h4 class="chart-title">λ　Vision = <span class="w">W</span>+<span class="d">ΔA0</span>　Language = <span class="w">W</span>+<span class="d">ΔB2</span></h4>
     <div class="chart-wrap">
       <div class="plot">
         <div class="y-label">Success rate(/50)</div>
@@ -383,6 +387,54 @@
         <p><b>結果</b><br>最高は λ=0.25 で 16/50。<br>λ=1 の split は 4/50。<br>λ≥1.75 は 0。<br>Arithmetic base は 41/50。</p>
         <p>Vision: <code>W+ΔA0</code><br>Language: <code>W+ΔB2</code><br>Action: <code>W+ΔB2+λ(ΔA0−ΔB0)</code></p>
         <p>*λ=1 は Arithmetic split</p>
+      </div>
+    </div>
+
+    <h4 class="chart-title">μ　Vision = <span class="w">W</span>+<span class="d">ΔB2</span>　Language = <span class="w">W</span>+<span class="d">ΔB2</span></h4>
+    <div class="chart-wrap">
+      <div class="plot">
+        <div class="y-label">Success rate(/50)</div>
+        <div class="plot-main">
+          <div class="y-axis" aria-hidden="true">
+            <span style="bottom:240px">50</span>
+            <span style="bottom:192px">40</span>
+            <span style="bottom:144px">30</span>
+            <span style="bottom:96px">20</span>
+            <span style="bottom:48px">10</span>
+            <span style="bottom:0">0</span>
+          </div>
+          <div class="chart" role="img" aria-label="A2 の μ と公式成功率">
+        <div class="oracle" style="--n:47"><span>Oracle</span></div>
+        <!-- 50=240px。μ=0 は Cross-body 48、μ=1 は vis_plus 41。μ=0.75 と μ≥1.25 は評価中。 -->
+        <div class="bar green peak" style="height:230px"><span class="val">48</span><span class="x">0</span></div>
+        <div class="bar green" style="height:211px"><span class="val">44</span><span class="x">0.25</span></div>
+        <div class="bar green" style="height:216px"><span class="val">45</span><span class="x">0.5</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">0.75</span></div>
+        <div class="bar green" style="height:197px"><span class="val">41</span><span class="x">1</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">1.25</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">1.5</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">1.75</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">2</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">2.25</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">2.5</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">2.75</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">3</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">3.25</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">3.5</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">3.75</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">4</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">4.25</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">4.5</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">4.75</span></div>
+        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">5</span></div>
+          </div>
+        </div>
+        <div class="x-label">μ</div>
+      </div>
+      <div class="legend">
+        <p><b>結果</b><br>緑。わかっている最高は μ=0 で 48/50（Cross-body）。<br>μ=0.25 は 44、μ=0.50 は 45、μ=1 は 41（vis_plus）。<br>灰色は評価中。</p>
+        <p>Vision: <code>W+ΔB2</code><br>Language: <code>W+ΔB2</code><br>Action: <code>W+ΔB2+μ(ΔA0−ΔB0)</code></p>
+        <p>*μ=0 は Cross-body　*μ=1 は vis_plus</p>
       </div>
     </div>
   </div>
