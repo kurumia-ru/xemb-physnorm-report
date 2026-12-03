@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>比較・検証・λ — A0 / B0</title>
+  <title>比較・検証・λ — A0 / A2 / B0</title>
   <style>
     body { font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; margin: 0; background: #f7f7f7; color: #222; line-height: 1.5; }
     main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
@@ -45,7 +45,7 @@
 <main>
   <p class="note"><a href="index.html">目次</a> · 50 配置 · seed 7 · 300 ステップ · 数字は公式 LIBERO predicate。括弧は幾何成功が違うときだけ。</p>
   <h1>比較・検証・λ</h1>
-  <p class="note">スクショと同じ3枚。A0（<code>A2+B0−B2</code>）は 2026-12-03 に揃った。B0（<code>B2+A0−A2</code>）は既報。Action の λ は Vision=carrier、Language=plus、Action = plus + λ(carrier−minus)。λ=1 が Arithmetic split。</p>
+  <p class="note">スクショと同じ3枚。A0（<code>A2+B0−B2</code>）と A2（<code>A0+B2−B0</code>）は 2026-12-03 に揃った。B0（<code>B2+A0−A2</code>）は既報。B2 は評価中。Action の λ は Vision=carrier、Language=plus、Action = plus + λ(carrier−minus)。λ=1 が Arithmetic split。</p>
 
   <h2>A0　推論タスクはスープ × Franka</h2>
   <p class="note">carrier=<code>A2</code>、plus=<code>B0</code>、minus=<code>B2</code>。Vision=<code>A2</code>、Language=<code>B0</code>、Action=<code>B0 + λ(A2−B2)</code>。</p>
@@ -194,6 +194,158 @@
       <div class="legend">
         <p><b>結果</b><br>最高は λ=0.5 と λ=1.25 で 32/50。<br>λ=1 の split は 28/50。<br>λ≥2.75 は 0。</p>
         <p>Vision: <code>W+ΔA2</code><br>Language: <code>W+ΔB0</code><br>Action: <code>W+ΔB0+λ(ΔA2−ΔB2)</code></p>
+        <p>*λ=1 は Arithmetic split</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>A2　推論タスクはサラダ × Franka</h2>
+  <p class="note">carrier=<code>A0</code>、plus=<code>B2</code>、minus=<code>B0</code>。Vision=<code>A0</code>、Language=<code>B2</code>、Action=<code>B2 + λ(A0−B0)</code>。</p>
+
+  <div class="card">
+    <h3>比較　推論で行うタスクは A2</h3>
+    <table>
+      <thead>
+        <tr><th></th><th>Vision Encoder Weights</th><th>Language Model Weights</th><th>Action Weights</th><th>Success rate</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>Oracle</th>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA2</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA2</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA2</span></td>
+          <td class="num">47/50</td>
+        </tr>
+        <tr>
+          <th>Cross-body</th>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔB2</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔB2</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔB2</span></td>
+          <td class="num">48/50</td>
+        </tr>
+        <tr>
+          <th>Cross-task</th>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span></td>
+          <td class="num">0/50</td>
+        </tr>
+        <tr>
+          <th>Arithmetic base</th>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span>+<span class="d">ΔB2</span>−<span class="d">ΔB0</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span>+<span class="d">ΔB2</span>−<span class="d">ΔB0</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span>+<span class="d">ΔB2</span>−<span class="d">ΔB0</span></td>
+          <td class="num">41/50</td>
+        </tr>
+        <tr class="hi">
+          <th>Arithmetic split</th>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔB2</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span>+<span class="d">ΔB2</span>−<span class="d">ΔB0</span></td>
+          <td class="num">4/50</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>検証 まとめ</h3>
+    <table>
+      <thead>
+        <tr><th></th><th>Vision Encoder Weights</th><th>Language Model Weights</th><th>Action Weights</th><th>Success rate</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>1</th>
+          <td class="weights"><span class="w">W</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔB2</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span>+<span class="d">ΔB2</span>−<span class="d">ΔB0</span></td>
+          <td class="num">0/50</td>
+        </tr>
+        <tr>
+          <th>2</th>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔB2</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔB2</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span>+<span class="d">ΔB2</span>−<span class="d">ΔB0</span></td>
+          <td class="num">41/50</td>
+        </tr>
+        <tr>
+          <th>3</th>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span></td>
+          <td class="weights"><span class="w">W</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span>+<span class="d">ΔB2</span>−<span class="d">ΔB0</span></td>
+          <td class="num">0/50</td>
+        </tr>
+        <tr>
+          <th>4</th>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span>+<span class="d">ΔB2</span>−<span class="d">ΔB0</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span>+<span class="d">ΔB2</span>−<span class="d">ΔB0</span></td>
+          <td class="num">1/50</td>
+        </tr>
+        <tr>
+          <th>5</th>
+          <td class="weights"><span class="w">W</span></td>
+          <td class="weights"><span class="w">W</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span>+<span class="d">ΔB2</span>−<span class="d">ΔB0</span></td>
+          <td class="num">0/50</td>
+        </tr>
+        <tr class="hi">
+          <th>Arithmetic split</th>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔB2</span></td>
+          <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span>+<span class="d">ΔB2</span>−<span class="d">ΔB0</span></td>
+          <td class="num">4/50</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Action についての検証　結果</h3>
+    <div class="chart-wrap">
+      <div class="plot">
+        <div class="y-label">Success rate(/50)</div>
+        <div class="plot-main">
+          <div class="y-axis" aria-hidden="true">
+            <span style="bottom:240px">50</span>
+            <span style="bottom:192px">40</span>
+            <span style="bottom:144px">30</span>
+            <span style="bottom:96px">20</span>
+            <span style="bottom:48px">10</span>
+            <span style="bottom:0">0</span>
+          </div>
+          <div class="chart" role="img" aria-label="A2 の λ と公式成功率">
+        <div class="oracle" style="--n:47"><span>Oracle</span></div>
+        <!-- 50 = 240px。Oracle 公式 47/50 -->
+        <div class="bar" style="height:62px"><span class="val">13</span><span class="x">0</span></div>
+        <div class="bar peak" style="height:77px"><span class="val">16</span><span class="x">0.25</span></div>
+        <div class="bar" style="height:53px"><span class="val">11</span><span class="x">0.5</span></div>
+        <div class="bar" style="height:67px"><span class="val">14</span><span class="x">0.75</span></div>
+        <div class="bar" style="height:19px"><span class="val">4</span><span class="x">1</span></div>
+        <div class="bar" style="height:29px"><span class="val">6</span><span class="x">1.25</span></div>
+        <div class="bar" style="height:5px"><span class="val">1</span><span class="x">1.5</span></div>
+        <div class="bar" style="height:2px"><span class="val">0</span><span class="x">1.75</span></div>
+        <div class="bar" style="height:2px"><span class="val">0</span><span class="x">2</span></div>
+        <div class="bar" style="height:2px"><span class="val">0</span><span class="x">2.25</span></div>
+        <div class="bar" style="height:2px"><span class="val">0</span><span class="x">2.5</span></div>
+        <div class="bar" style="height:2px"><span class="val">0</span><span class="x">2.75</span></div>
+        <div class="bar" style="height:2px"><span class="val">0</span><span class="x">3</span></div>
+        <div class="bar" style="height:2px"><span class="val">0</span><span class="x">3.25</span></div>
+        <div class="bar" style="height:2px"><span class="val">0</span><span class="x">3.5</span></div>
+        <div class="bar" style="height:2px"><span class="val">0</span><span class="x">3.75</span></div>
+        <div class="bar" style="height:2px"><span class="val">0</span><span class="x">4</span></div>
+        <div class="bar" style="height:2px"><span class="val">0</span><span class="x">4.25</span></div>
+        <div class="bar" style="height:2px"><span class="val">0</span><span class="x">4.5</span></div>
+        <div class="bar" style="height:2px"><span class="val">0</span><span class="x">4.75</span></div>
+        <div class="bar" style="height:2px"><span class="val">0</span><span class="x">5</span></div>
+          </div>
+        </div>
+        <div class="x-label">λ</div>
+      </div>
+      <div class="legend">
+        <p><b>結果</b><br>最高は λ=0.25 で 16/50。<br>λ=1 の split は 4/50。<br>λ≥1.75 は 0。<br>Arithmetic base は 41/50。</p>
+        <p>Vision: <code>W+ΔA0</code><br>Language: <code>W+ΔB2</code><br>Action: <code>W+ΔB2+λ(ΔA0−ΔB0)</code></p>
         <p>*λ=1 は Arithmetic split</p>
       </div>
     </div>
