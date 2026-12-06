@@ -64,7 +64,7 @@
 <main>
   <p class="note"><a href="index.html">実験ノート目次</a> · 50 配置 · seed 7 · 300 ステップ · 数字は公式 LIBERO predicate。括弧は幾何成功が違うときだけ。</p>
   <h1>比較・検証・λ</h1>
-  <p class="note">A0（<code>A2+B0−B2</code>）・A2（<code>A0+B2−B0</code>）・B0（<code>B2+A0−A2</code>）・B2（<code>B0+A2−A0</code>）は揃った。A2 の μ も 0〜5 まで出た。B2 の Vision γ は −5〜2.75。γ=−1 固定の Action λ は −1.25〜1.00 まで。Action の λ は Vision=carrier、Language=plus、Action = plus + λ(carrier−minus)。λ=1 が Arithmetic split。</p>
+  <p class="note">A0（<code>A2+B0−B2</code>）・A2（<code>A0+B2−B0</code>）・B0（<code>B2+A0−A2</code>）・B2（<code>B0+A2−A0</code>）は揃った。A2 の μ も 0〜5 まで出た。B2 の Vision γ は −5〜2.75。γ=−1 固定の Action λ は −2〜2。Action の λ は Vision=carrier、Language=plus、Action = plus + λ(carrier−minus)。λ=1 が Arithmetic split。</p>
 
   <nav class="toc" aria-label="このページの目次">
     <h2>このページ</h2>
@@ -832,10 +832,10 @@
           <div class="chart" role="img" aria-label="B2 の γ=-1 固定で Action λ を振った公式成功率">
         <div class="oracle" style="--n:50"><span>Oracle</span></div>
         <div class="crossbody" style="--n:6"><span>Cross-body</span></div>
-        <!-- 50=240px。λ=1 は vis_gamm100。灰色は評価中。公式。 -->
-        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">-2</span></div>
-        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">-1.75</span></div>
-        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">-1.5</span></div>
+        <!-- 50=240px。λ=1 は vis_gamm100。公式。 -->
+        <div class="bar purple" style="height:10px"><span class="val">2</span><span class="x">-2</span></div>
+        <div class="bar purple" style="height:29px"><span class="val">6</span><span class="x">-1.75</span></div>
+        <div class="bar purple" style="height:19px"><span class="val">4</span><span class="x">-1.5</span></div>
         <div class="bar purple" style="height:24px"><span class="val">5</span><span class="x">-1.25</span></div>
         <div class="bar purple" style="height:29px"><span class="val">6</span><span class="x">-1</span></div>
         <div class="bar purple" style="height:43px"><span class="val">9</span><span class="x">-0.75</span></div>
@@ -846,16 +846,16 @@
         <div class="bar purple" style="height:58px"><span class="val">12</span><span class="x">0.5</span></div>
         <div class="bar purple" style="height:38px"><span class="val">8</span><span class="x">0.75</span></div>
         <div class="bar purple" style="height:43px"><span class="val">9</span><span class="x">1</span></div>
-        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">1.25</span></div>
-        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">1.5</span></div>
-        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">1.75</span></div>
-        <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">2</span></div>
+        <div class="bar purple" style="height:14px"><span class="val">3</span><span class="x">1.25</span></div>
+        <div class="bar purple" style="height:2px"><span class="val">0</span><span class="x">1.5</span></div>
+        <div class="bar purple" style="height:5px"><span class="val">1</span><span class="x">1.75</span></div>
+        <div class="bar purple" style="height:2px"><span class="val">0</span><span class="x">2</span></div>
           </div>
         </div>
         <div class="x-label">λ</div>
       </div>
       <div class="legend">
-        <p><b>結果</b><br>紫。Vision は γ=−1 固定。<br>最高は λ=−0.5 で 15/50。<br>λ=1 は vis_gamm100 の 9。<br>灰色は評価中。</p>
+        <p><b>結果</b><br>紫。Vision は γ=−1 固定。<br>最高は λ=−0.5 で 15/50。<br>λ=1 は vis_gamm100 の 9。<br>λ≥1.5 はほぼ 0。</p>
         <p>Vision: <code>W+ΔA2−(ΔB0−ΔA0)</code><br>Language: <code>W+ΔA2</code><br>Action: <code>W+ΔA2+λ(ΔB0−ΔA0)</code></p>
         <p>*λ=1 は γ=−1 かつ Action=Arithmetic<br>ΔB2 は未使用</p>
       </div>
