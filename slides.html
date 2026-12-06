@@ -32,6 +32,8 @@
     .chart { display: flex; align-items: flex-end; gap: 4px; height: 240px; padding: 0 8px 28px; border-bottom: 1px solid #ccc; border-left: 1px solid #ccc; min-width: 640px; flex: 1; box-sizing: content-box; position: relative; --plot-pad: 28px; --plot-h: 240px; }
     .oracle { position: absolute; left: 8px; right: 8px; height: 0; border-top: 2px solid #dc2626; z-index: 3; pointer-events: none; bottom: calc(var(--plot-pad) + var(--n) / 50 * var(--plot-h)); }
     .oracle span { position: absolute; left: 4px; top: -16px; color: #dc2626; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.9); padding: 0 4px; line-height: 1.2; }
+    .crossbody { position: absolute; left: 8px; right: 8px; height: 0; border-top: 2px dashed #16a34a; z-index: 3; pointer-events: none; bottom: calc(var(--plot-pad) + var(--n) / 50 * var(--plot-h)); }
+    .crossbody span { position: absolute; right: 4px; top: -16px; color: #16a34a; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.9); padding: 0 4px; line-height: 1.2; }
     .bar { width: 28px; background: #3b82f6; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; z-index: 1; }
     .bar.green { background: #16a34a; }
     .bar.orange { background: #ea580c; }
@@ -196,6 +198,7 @@
           </div>
           <div class="chart" role="img" aria-label="A0 の λ と公式成功率">
         <div class="oracle" style="--n:34"><span>Oracle</span></div>
+        <div class="crossbody" style="--n:33"><span>Cross-body</span></div>
         <!-- 50 = 240px。Oracle 公式 34/50 -->
         <div class="bar" style="height:106px"><span class="val">22</span><span class="x">0</span></div>
         <div class="bar" style="height:149px"><span class="val">31</span><span class="x">0.25</span></div>
@@ -363,6 +366,7 @@
           </div>
           <div class="chart" role="img" aria-label="A2 の λ と公式成功率">
         <div class="oracle" style="--n:47"><span>Oracle</span></div>
+        <div class="crossbody" style="--n:48"><span>Cross-body</span></div>
         <!-- 50 = 240px。Oracle 公式 47/50 -->
         <div class="bar" style="height:62px"><span class="val">13</span><span class="x">0</span></div>
         <div class="bar peak" style="height:77px"><span class="val">16</span><span class="x">0.25</span></div>
@@ -411,6 +415,7 @@
           </div>
           <div class="chart" role="img" aria-label="A2 の μ と公式成功率">
         <div class="oracle" style="--n:47"><span>Oracle</span></div>
+        <div class="crossbody" style="--n:48"><span>Cross-body</span></div>
         <!-- 50=240px。μ=0 は Cross-body 48、μ=1 は vis_plus 41。μ=0〜5 完了。 -->
         <div class="bar green peak" style="height:230px"><span class="val">48</span><span class="x">0</span></div>
         <div class="bar green" style="height:211px"><span class="val">44</span><span class="x">0.25</span></div>
@@ -563,6 +568,7 @@
           </div>
           <div class="chart" role="img" aria-label="B0 の λ と公式成功率">
         <div class="oracle" style="--n:41"><span>Oracle</span></div>
+        <div class="crossbody" style="--n:12"><span>Cross-body</span></div>
         <!-- Oracle 公式 41/50 -->
         <div class="bar" style="height:120px"><span class="val">25</span><span class="x">0</span></div>
         <div class="bar" style="height:154px"><span class="val">32</span><span class="x">0.25</span></div>
@@ -716,6 +722,7 @@
           </div>
           <div class="chart" role="img" aria-label="B2 の λ と公式成功率">
         <div class="oracle" style="--n:50"><span>Oracle</span></div>
+        <div class="crossbody" style="--n:6"><span>Cross-body</span></div>
         <!-- λ=0〜5 は公式 0。λ=1 は split。 -->
         <div class="bar" style="height:2px"><span class="val">0</span><span class="x">0</span></div>
         <div class="bar" style="height:2px"><span class="val">0</span><span class="x">0.25</span></div>
@@ -764,6 +771,7 @@
           </div>
           <div class="chart gamma" role="img" aria-label="B2 の Vision γ と公式成功率">
         <div class="oracle" style="--n:50"><span>Oracle</span></div>
+        <div class="crossbody" style="--n:6"><span>Cross-body</span></div>
         <!-- 50=240px。γ=0 は vis_plus、γ=1 は vis_arith。γ=3〜4 は未実施。公式。 -->
         <div class="bar orange" style="height:2px"><span class="val">0</span><span class="x">-5</span></div>
         <div class="bar orange" style="height:2px"><span class="val">0</span><span class="x">-4.75</span></div>
@@ -823,6 +831,7 @@
           </div>
           <div class="chart" role="img" aria-label="B2 の γ=-1 固定で Action λ を振った公式成功率">
         <div class="oracle" style="--n:50"><span>Oracle</span></div>
+        <div class="crossbody" style="--n:6"><span>Cross-body</span></div>
         <!-- 50=240px。λ=1 は vis_gamm100。灰色は評価中。公式。 -->
         <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">-2</span></div>
         <div class="bar pending" style="height:2px"><span class="val">—</span><span class="x">-1.75</span></div>
