@@ -1614,48 +1614,56 @@
   </div>
 
   <h2 id="peaks">Oracle / Cross-body 以外の最高</h2>
-  <p class="note">赤い実線（Oracle）と緑の破線（Cross-body）を除いた、各評価の最高。数字は公式。</p>
+  <p class="note">1D（Vision / Action の λ と γ）と、その山の ±0.25 の 2D まで見たあと。Oracle と Cross-body は除く。数字は公式。</p>
   <div class="card">
     <table>
       <thead>
-        <tr><th></th><th>条件</th><th>Vision Encoder Weights</th><th>Language Model Weights</th><th>Action Weights</th><th>Success rate</th></tr>
+        <tr><th></th><th>条件</th><th>Vision Encoder Weights</th><th>Language Model Weights</th><th>Action Weights</th><th>Success rate</th><th>Oracle</th><th>Cross-body</th></tr>
       </thead>
       <tbody>
         <tr class="hi">
           <th>A0</th>
-          <td>Action λ=0.5 と 1.25</td>
+          <td>Action λ=0.5 と 1.25<br><span class="note">2D 最高も 32（Vision γ=0.25 × Action γ=0.75）</span></td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔA2</span></td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔB0</span></td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔB0</span>+λ(<span class="d">ΔA2</span>−<span class="d">ΔB2</span>)</td>
           <td class="num">32/50</td>
+          <td class="num">34/50</td>
+          <td class="num">33/50</td>
         </tr>
         <tr class="hi">
           <th>A2</th>
-          <td>Vision λ=0.25、Action λ=0 と 0.25</td>
+          <td>Vision λ=0.25 × Action λ=0 と 0.25</td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔB2</span>+0.25(<span class="d">ΔA0</span>−<span class="d">ΔB0</span>)</td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔB2</span></td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔB2</span>　または　<span class="w">W</span> + <span class="d">ΔB2</span>+0.25(<span class="d">ΔA0</span>−<span class="d">ΔB0</span>)</td>
           <td class="num">49/50</td>
+          <td class="num">47/50</td>
+          <td class="num">48/50</td>
         </tr>
         <tr class="hi">
           <th>B0</th>
-          <td>Vision γ=0.5、Action λ=2.5</td>
+          <td>Vision γ=0.5 × Action λ=2.5</td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔB2</span>+0.5(<span class="d">ΔA0</span>−<span class="d">ΔA2</span>)</td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span></td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span>+2.5(<span class="d">ΔB2</span>−<span class="d">ΔA2</span>)</td>
           <td class="num">48/50</td>
+          <td class="num">41/50</td>
+          <td class="num">12/50</td>
         </tr>
         <tr class="hi">
           <th>B2</th>
-          <td>Vision γ=2.5</td>
+          <td>Vision γ=2.5<br><span class="note">γ=2.75〜5 と 2D は超えず</span></td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔB0</span>+2.5(<span class="d">ΔA2</span>−<span class="d">ΔA0</span>)</td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔA2</span></td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔB0</span>+<span class="d">ΔA2</span>−<span class="d">ΔA0</span></td>
           <td class="num">24/50</td>
+          <td class="num">50/50</td>
+          <td class="num">6/50</td>
         </tr>
       </tbody>
     </table>
-    <p class="note">A0 は Oracle 34・Cross-body 33 の次。2D も 32 のまま。A2 の 49 は Oracle 47・Cross-body 48 を超える。Vision λ=0 × Action λ=0 の 48 は Cross-body なので除く。B0 は Oracle 41・Cross-body 12 を超える。B2 の Cross-body は公式 6。B2 の Vision γ は 2.5 が山で、2.75〜5 は下がる。2D も 24 のまま。Action 1D はすべて 0。</p>
+    <p class="note">A0 は Oracle 34・Cross-body 33 の次。A2 の 49 と B0 の 48 は Oracle / Cross-body を超える。A2 の Vision λ=0 × Action λ=0 の 48 は Cross-body なので除く。B2 の Action 1D はすべて 0。Vision γ は 2.5 が山。</p>
   </div>
 </main>
 </body>
