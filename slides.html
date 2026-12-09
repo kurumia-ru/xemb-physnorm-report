@@ -48,6 +48,8 @@
     table.heat td.peak-cell { outline: 2px solid #c2410c; outline-offset: -2px; font-weight: 700; }
     table.heat td.pending { color: #888; background: #f3f3f3; }
     .chart.gamma { min-width: 720px; padding-bottom: 44px; gap: 3px; }
+    #b2-vg + .chart-wrap .chart.gamma { min-width: 920px; gap: 2px; }
+    #b2-vg + .chart-wrap .chart.gamma .bar { width: 16px; }
     .chart.gamma .bar { width: 18px; }
     .chart.gamma .bar span.val { font-size: 10px; }
     .chart.gamma .bar span.x { font-size: 9px; bottom: -28px; transform: rotate(-50deg); transform-origin: top center; white-space: nowrap; }
@@ -73,7 +75,7 @@
 <main>
   <p class="note"><a href="index.html">実験ノート目次</a> · 50 配置 · seed 7 · 300 ステップ · 数字は公式 LIBERO predicate。括弧は幾何成功が違うときだけ。</p>
   <h1>比較・検証・λ</h1>
-  <p class="note">係数は2系統。<b>λ</b> は plus + λ(carrier−minus)。<b>γ</b> は carrier + γ(plus−minus)。λ=γ=1 はどちらも Arithmetic。<b>Action λ</b> は Language=plus。Vision=carrier のとき λ=1 が Arithmetic split。Vision=plus の Action λ は λ=0 が Cross-body、λ=1 が vis_plus。<b>Vision λ</b> は Language=plus、Action=arith。Vision λ=0 が vis_plus、Vision λ=1 が vis_arith。<b>Vision γ</b> は Language=plus、Action=arith。γ=0 が split、γ=1 が vis_arith。<b>Action γ</b> は Vision=carrier、Language=plus。γ=1 が split。2D は各1Dの山の ±0.25。B2 の Action 1D は全部 0 なので切って、Vision γ=2.5 の近くだけ。A0 / A2 / B0 の Vision λ は −2〜2.5。B2 の Vision λ は −5〜2.75。γ は −2.5〜2.5。B2 で Vision λ=−1 固定の Action λ は −2〜2。</p>
+  <p class="note">係数は2系統。<b>λ</b> は plus + λ(carrier−minus)。<b>γ</b> は carrier + γ(plus−minus)。λ=γ=1 はどちらも Arithmetic。<b>Action λ</b> は Language=plus。Vision=carrier のとき λ=1 が Arithmetic split。Vision=plus の Action λ は λ=0 が Cross-body、λ=1 が vis_plus。<b>Vision λ</b> は Language=plus、Action=arith。Vision λ=0 が vis_plus、Vision λ=1 が vis_arith。<b>Vision γ</b> は Language=plus、Action=arith。γ=0 が split、γ=1 が vis_arith。<b>Action γ</b> は Vision=carrier、Language=plus。γ=1 が split。2D は各1Dの山の ±0.25。B2 の Action 1D は全部 0 なので切って、Vision γ の山の近くだけ。A0 / A2 / B0 の Vision λ は −2〜2.5。B2 の Vision λ は −5〜2.75。γ は −2.5〜2.5。B2 の Vision γ だけ 5.0 まで。B2 で Vision λ=−1 固定の Action λ は −2〜2。</p>
 
   <nav class="toc" aria-label="このページの目次">
     <h2>このページ</h2>
@@ -1510,12 +1512,22 @@
         <div class="bar teal" style="height:82px"><span class="val">17</span><span class="x">2</span></div>
         <div class="bar teal" style="height:96px"><span class="val">20</span><span class="x">2.25</span></div>
         <div class="bar teal peak" style="height:115px"><span class="val">24</span><span class="x">2.5</span></div>
+        <div class="bar teal" style="height:48px"><span class="val">10</span><span class="x">2.75</span></div>
+        <div class="bar teal" style="height:67px"><span class="val">14</span><span class="x">3</span></div>
+        <div class="bar teal" style="height:38px"><span class="val">8</span><span class="x">3.25</span></div>
+        <div class="bar teal" style="height:43px"><span class="val">9</span><span class="x">3.5</span></div>
+        <div class="bar teal" style="height:29px"><span class="val">6</span><span class="x">3.75</span></div>
+        <div class="bar teal" style="height:29px"><span class="val">6</span><span class="x">4</span></div>
+        <div class="bar teal" style="height:10px"><span class="val">2</span><span class="x">4.25</span></div>
+        <div class="bar teal" style="height:14px"><span class="val">3</span><span class="x">4.5</span></div>
+        <div class="bar teal" style="height:5px"><span class="val">1</span><span class="x">4.75</span></div>
+        <div class="bar teal" style="height:2px"><span class="val">0</span><span class="x">5</span></div>
           </div>
         </div>
         <div class="x-label">γ</div>
       </div>
       <div class="legend">
-        <p><b>結果</b><br>青緑。最高は Vision γ=2.5 で 24/50（端）。<br>γ=0 の split は 0。γ=1 の vis_arith は 3。γ を上げると上がる。</p>
+        <p><b>結果</b><br>青緑。最高は Vision γ=2.5 で 24/50。<br>γ=0 の split は 0。γ=1 の vis_arith は 3。<br>2.75 は 10。γ≥2.75 は下がる。γ=5 は 0。</p>
         <p>Vision: <code>W+ΔB0+γ(ΔA2−ΔA0)</code><br>Language: <code>W+ΔA2</code><br>Action: <code>W+ΔB0+ΔA2−ΔA0</code></p>
         <p>*γ=0 は Arithmetic split　*γ=1 は vis_arith</p>
       </div>
@@ -1574,7 +1586,7 @@
 
   <div class="card">
     <h3 id="b2-2d">2D　1D の山の ±0.25</h3>
-    <p class="note">Action は全部 0 なので軸を切った。Vision γ=2.5 の ±0.25 × Action は split（γ=λ=1）の ±0.25。<br>γ=1 / λ=1 は 1D 済み。残りは評価中。いまの最高は Vision γ=2.5 の 24/50。</p>
+    <p class="note">Action は全部 0 なので軸を切った。Vision γ=2.5 の ±0.25 × Action は split（γ=λ=1）の ±0.25。<br>2D でも 24 は超えず。次点は Vision γ=2.25 × Action γ=0.75 の 23。</p>
     <div class="heats">
     <table class="heat">
       <caption>Vision γ × Action λ</caption>
@@ -1582,8 +1594,9 @@
         <tr><th>Vision γ \ Action λ</th><th>0.75</th><th>1</th><th>1.25</th></tr>
       </thead>
       <tbody>
-        <tr><th>2.25</th><td class="pending">…</td><td class="n" style="background:rgb(152,206,201)">20</td><td class="pending">…</td></tr>
-        <tr><th>2.5</th><td class="pending">…</td><td class="n peak-cell" style="background:rgb(134,198,193)">24</td><td class="pending">…</td></tr>
+        <tr><th>2.25</th><td class="n" style="background:rgb(148,204,199)">21</td><td class="n" style="background:rgb(152,206,201)">20</td><td class="n" style="background:rgb(143,202,197)">22</td></tr>
+        <tr><th>2.5</th><td class="n" style="background:rgb(171,214,210)">16</td><td class="n peak-cell" style="background:rgb(134,198,193)">24</td><td class="n" style="background:rgb(157,208,204)">19</td></tr>
+        <tr><th>2.75</th><td class="n" style="background:rgb(166,212,208)">17</td><td class="n" style="background:rgb(199,226,223)">10</td><td class="n" style="background:rgb(171,214,210)">16</td></tr>
       </tbody>
     </table>
     <table class="heat">
@@ -1592,8 +1605,9 @@
         <tr><th>Vision γ \ Action γ</th><th>0.75</th><th>1</th><th>1.25</th></tr>
       </thead>
       <tbody>
-        <tr><th>2.25</th><td class="pending">…</td><td class="n" style="background:rgb(152,206,201)">20</td><td class="pending">…</td></tr>
-        <tr><th>2.5</th><td class="pending">…</td><td class="n peak-cell" style="background:rgb(134,198,193)">24</td><td class="pending">…</td></tr>
+        <tr><th>2.25</th><td class="n" style="background:rgb(138,200,195)">23</td><td class="n" style="background:rgb(152,206,201)">20</td><td class="n" style="background:rgb(185,220,217)">13</td></tr>
+        <tr><th>2.5</th><td class="n" style="background:rgb(161,210,206)">18</td><td class="n peak-cell" style="background:rgb(134,198,193)">24</td><td class="n" style="background:rgb(185,220,217)">13</td></tr>
+        <tr><th>2.75</th><td class="n" style="background:rgb(143,202,197)">22</td><td class="n" style="background:rgb(199,226,223)">10</td><td class="n" style="background:rgb(203,228,225)">9</td></tr>
       </tbody>
     </table>
     </div>
@@ -1641,7 +1655,7 @@
         </tr>
       </tbody>
     </table>
-    <p class="note">A0 は Oracle 34・Cross-body 33 の次。2D も 32 のまま。A2 の 49 は Oracle 47・Cross-body 48 を超える。Vision λ=0 × Action λ=0 の 48 は Cross-body なので除く。B0 は Oracle 41・Cross-body 12 を超える。B2 の Cross-body は公式 6。B2 の 2D（Vision γ=2.5 の近く）は評価中。Action 1D はすべて 0。</p>
+    <p class="note">A0 は Oracle 34・Cross-body 33 の次。2D も 32 のまま。A2 の 49 は Oracle 47・Cross-body 48 を超える。Vision λ=0 × Action λ=0 の 48 は Cross-body なので除く。B0 は Oracle 41・Cross-body 12 を超える。B2 の Cross-body は公式 6。B2 の Vision γ は 2.5 が山で、2.75〜5 は下がる。2D も 24 のまま。Action 1D はすべて 0。</p>
   </div>
 </main>
 </body>
