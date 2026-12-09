@@ -133,17 +133,19 @@
     <p class="note">Arithmetic は Skill + Morph − Foil。A0 なら B0 + A2 − B2。Split は Vision=Morph、Language=Skill、Action=Arithmetic。</p>
     <table class="terms">
       <thead>
-        <tr><th>係数</th><th>0</th><th>1</th></tr>
+        <tr><th>係数</th><th>式</th><th>0</th><th>1</th></tr>
       </thead>
       <tbody>
         <tr>
           <th>λ</th>
-          <td>Skill のまま</td>
+          <td><code>Skill + λ(Morph − Foil)</code></td>
+          <td>Skill</td>
           <td>Arithmetic</td>
         </tr>
         <tr>
           <th>γ</th>
-          <td>Morph のまま</td>
+          <td><code>Morph + γ(Skill − Foil)</code></td>
+          <td>Morph</td>
           <td>Arithmetic</td>
         </tr>
       </tbody>
