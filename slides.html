@@ -49,6 +49,8 @@
     table.heat td.n { font-variant-numeric: tabular-nums; }
     table.heat td.peak-cell { outline: 2px solid #c2410c; outline-offset: -2px; font-weight: 700; }
     table.heat td.pending { color: #888; background: #f3f3f3; }
+    table.terms { min-width: 0; width: auto; }
+    table.terms th, table.terms td { text-align: left; }
     .chart.gamma { min-width: 720px; padding-bottom: 44px; gap: 3px; }
     #b2-vg + .chart-wrap .chart.gamma { min-width: 920px; gap: 2px; }
     #b2-vg + .chart-wrap .chart.gamma .bar { width: 16px; }
@@ -84,11 +86,12 @@
 <main>
   <p class="note"><a href="index.html">実験ノート目次</a> · 50 配置 · seed 7 · 300 ステップ · 数字は公式 LIBERO predicate。括弧は幾何成功が違うときだけ。</p>
   <h1>比較・検証・λ</h1>
-  <p class="note">係数は2系統。<b>λ</b> は plus + λ(carrier−minus)。<b>γ</b> は carrier + γ(plus−minus)。λ=γ=1 はどちらも Arithmetic。<b>Action λ</b> は Language=plus。Vision=carrier のとき λ=1 が Arithmetic split。Vision=plus の Action λ は λ=0 が Cross-body、λ=1 が vis_plus。<b>Vision λ</b> は Language=plus、Action=arith。Vision λ=0 が vis_plus、Vision λ=1 が vis_arith。<b>Vision γ</b> は Language=plus、Action=arith。γ=0 が split、γ=1 が vis_arith。<b>Action γ</b> は Vision=carrier、Language=plus。γ=1 が split。2D は各1Dの山の ±0.25。B2 の Action 1D は全部 0 なので切って、Vision γ の山の近くだけ。A0 / A2 / B0 の Vision λ は −2〜2.5。B2 の Vision λ は −5〜2.75。γ は −2.5〜2.5。B2 の Vision γ だけ 5.0 まで。B2 で Vision λ=−1 固定の Action λ は −2〜2。</p>
+  <p class="note">A は Franka、B は UR5e＋Panda グリッパ。0 はスープ、2 はサラダ。見たいマスを plus + carrier − minus で作る。plus / carrier / minus と λ / γ は下の <a href="#terms">用語</a>。</p>
 
   <nav class="toc" aria-label="このページの目次">
     <h2>このページ</h2>
     <ul>
+      <li><a href="#terms">用語　plus / carrier / λ / γ</a></li>
       <li><a href="#a0">A0　スープ × Franka</a>
         <span class="sub">（<a href="#a0-compare">比較</a> · <a href="#a0-ablate">検証</a> · <a href="#a0-lambda">Action λ</a> · <a href="#a0-gamma">Vision λ</a> · <a href="#a0-vg">Vision γ</a> · <a href="#a0-ag">Action γ</a> · <a href="#a0-2d">2D</a>）</span></li>
       <li><a href="#a2">A2　サラダ × Franka</a>
@@ -102,8 +105,54 @@
     </ul>
   </nav>
 
+  <h2 id="terms">用語</h2>
+  <p class="note">評価したいマス（例: A0＝スープ × Franka）を、他の3マスの LoRA で作る。その3つを plus / carrier / minus と呼ぶ。</p>
+  <div class="card">
+    <table class="terms">
+      <thead>
+        <tr><th></th><th>なにか</th><th>A0 のとき</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>plus</th>
+          <td>同じタスク、別ロボット</td>
+          <td>B0　スープ × UR5e</td>
+        </tr>
+        <tr>
+          <th>carrier</th>
+          <td>同じロボット、別タスク</td>
+          <td>A2　サラダ × Franka</td>
+        </tr>
+        <tr>
+          <th>minus</th>
+          <td>別ロボットかつ別タスク（引く方）</td>
+          <td>B2　サラダ × UR5e</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">Arithmetic は plus + carrier − minus。A0 なら B0 + A2 − B2。Split は Vision=carrier、Language=plus、Action=Arithmetic。</p>
+    <table class="terms">
+      <thead>
+        <tr><th></th><th>0</th><th>1</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>λ</th>
+          <td>plus のまま</td>
+          <td>Arithmetic</td>
+        </tr>
+        <tr>
+          <th>γ</th>
+          <td>carrier のまま</td>
+          <td>Arithmetic</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">λ は plus から Arithmetic へ、γ は carrier から Arithmetic へ。1 を超えたらその先、負なら逆向き。<b>Vision λ</b> / <b>Action λ</b> / <b>Vision γ</b> / <b>Action γ</b> は、そのモジュールだけ動かす。動かしていない側は Split のまま。2D は1Dの山の ±0.25。B2 の Action は山がなかったので切った。</p>
+  </div>
+
   <h2 id="a0">A0　推論タスクはスープ × Franka</h2>
-  <p class="note">carrier=<code>A2</code>、plus=<code>B0</code>、minus=<code>B2</code>。Vision=<code>A2</code>、Language=<code>B0</code>、Action=<code>B0 + λ(A2−B2)</code>。</p>
+  <p class="note">plus は B0（スープ × UR5e）、carrier は A2（サラダ × Franka）、minus は B2（サラダ × UR5e）。</p>
 
   <div class="card">
     <h3 id="a0-compare">比較　推論で行うタスクは A0</h3>
@@ -456,7 +505,7 @@
   </div>
 
   <h2 id="a2">A2　推論タスクはサラダ × Franka</h2>
-  <p class="note">carrier=<code>A0</code>、plus=<code>B2</code>、minus=<code>B0</code>。Vision=<code>A0</code>、Language=<code>B2</code>、Action=<code>B2 + λ(A0−B0)</code>。</p>
+  <p class="note">plus は B2（サラダ × UR5e）、carrier は A0（スープ × Franka）、minus は B0（スープ × UR5e）。</p>
 
   <div class="card">
     <h3 id="a2-compare">比較　推論で行うタスクは A2</h3>
@@ -873,7 +922,7 @@
   </div>
 
   <h2 id="b0">B0　推論タスクはスープ × UR5e</h2>
-  <p class="note">carrier=<code>B2</code>、plus=<code>A0</code>、minus=<code>A2</code>。幾何成功が公式と違う行だけ括弧を付けた。</p>
+  <p class="note">plus は A0（スープ × Franka）、carrier は B2（サラダ × UR5e）、minus は A2（サラダ × Franka）。幾何成功が公式と違う行だけ括弧を付けた。</p>
 
   <div class="card">
     <h3 id="b0-compare">比較　推論で行うタスクは B0</h3>
@@ -1226,7 +1275,7 @@
   </div>
 
   <h2 id="b2">B2　推論タスクはサラダ × UR5e</h2>
-  <p class="note">carrier=<code>B0</code>、plus=<code>A2</code>、minus=<code>A0</code>。Vision=<code>B0</code>、Language=<code>A2</code>、Action=<code>A2 + λ(B0−A0)</code>。幾何成功が公式と違う行だけ括弧を付けた。</p>
+  <p class="note">plus は A2（サラダ × Franka）、carrier は B0（スープ × UR5e）、minus は A0（スープ × Franka）。幾何成功が公式と違う行だけ括弧を付けた。</p>
 
   <div class="card">
     <h3 id="b2-compare">比較　推論で行うタスクは B2</h3>
