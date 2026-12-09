@@ -106,11 +106,11 @@
   </nav>
 
   <h2 id="terms">用語</h2>
-  <p class="note">評価したいマス（例: A0＝スープ × Franka）を、他の3マスの LoRA で作る。<b>Skill</b> は技能、<b>Morph</b> は身体の形、<b>Foil</b> は引き算する対照。</p>
+  <p class="note">評価したいマス（例: A0＝スープ × Franka）を、他の3マスの LoRA 重みで作る。<b>Skill</b> / <b>Morph</b> / <b>Foil</b> はその重みの名前。Skill は技能、Morph は身体の形、Foil は対照。</p>
   <div class="card">
     <table class="terms">
       <thead>
-        <tr><th></th><th>持っている情報</th><th>A0 のとき</th></tr>
+        <tr><th>LoRA の重み</th><th>持っている情報</th><th>A0 のとき</th></tr>
       </thead>
       <tbody>
         <tr>
@@ -125,7 +125,7 @@
         </tr>
         <tr>
           <th>Foil</th>
-          <td>タスクなし・ロボットなし（引く方）</td>
+          <td>タスクなし・ロボットなし</td>
           <td>B2　サラダ × UR5e</td>
         </tr>
       </tbody>
@@ -133,7 +133,7 @@
     <p class="note">Arithmetic は Skill + Morph − Foil。A0 なら B0 + A2 − B2。Split は Vision=Morph、Language=Skill、Action=Arithmetic。</p>
     <table class="terms">
       <thead>
-        <tr><th></th><th>0</th><th>1</th></tr>
+        <tr><th>係数</th><th>0</th><th>1</th></tr>
       </thead>
       <tbody>
         <tr>
@@ -152,7 +152,7 @@
   </div>
 
   <h2 id="a0">A0　推論タスクはスープ × Franka</h2>
-  <p class="note">Skill は B0（スープ × UR5e）、Morph は A2（サラダ × Franka）、Foil は B2（サラダ × UR5e）。</p>
+  <p class="note">Skill は B0 の LoRA（スープ × UR5e）、Morph は A2 の LoRA（サラダ × Franka）、Foil は B2 の LoRA（サラダ × UR5e）。</p>
 
   <div class="card">
     <h3 id="a0-compare">比較　推論で行うタスクは A0</h3>
@@ -505,7 +505,7 @@
   </div>
 
   <h2 id="a2">A2　推論タスクはサラダ × Franka</h2>
-  <p class="note">Skill は B2（サラダ × UR5e）、Morph は A0（スープ × Franka）、Foil は B0（スープ × UR5e）。</p>
+  <p class="note">Skill は B2 の LoRA（サラダ × UR5e）、Morph は A0 の LoRA（スープ × Franka）、Foil は B0 の LoRA（スープ × UR5e）。</p>
 
   <div class="card">
     <h3 id="a2-compare">比較　推論で行うタスクは A2</h3>
@@ -922,7 +922,7 @@
   </div>
 
   <h2 id="b0">B0　推論タスクはスープ × UR5e</h2>
-  <p class="note">Skill は A0（スープ × Franka）、Morph は B2（サラダ × UR5e）、Foil は A2（サラダ × Franka）。幾何成功が公式と違う行だけ括弧を付けた。</p>
+  <p class="note">Skill は A0 の LoRA（スープ × Franka）、Morph は B2 の LoRA（サラダ × UR5e）、Foil は A2 の LoRA（サラダ × Franka）。幾何成功が公式と違う行だけ括弧を付けた。</p>
 
   <div class="card">
     <h3 id="b0-compare">比較　推論で行うタスクは B0</h3>
@@ -1275,7 +1275,7 @@
   </div>
 
   <h2 id="b2">B2　推論タスクはサラダ × UR5e</h2>
-  <p class="note">Skill は A2（サラダ × Franka）、Morph は B0（スープ × UR5e）、Foil は A0（スープ × Franka）。幾何成功が公式と違う行だけ括弧を付けた。</p>
+  <p class="note">Skill は A2 の LoRA（サラダ × Franka）、Morph は B0 の LoRA（スープ × UR5e）、Foil は A0 の LoRA（スープ × Franka）。幾何成功が公式と違う行だけ括弧を付けた。</p>
 
   <div class="card">
     <h3 id="b2-compare">比較　推論で行うタスクは B2</h3>
