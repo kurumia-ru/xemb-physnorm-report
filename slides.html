@@ -86,12 +86,12 @@
 <main>
   <p class="note"><a href="index.html">実験ノート目次</a> · 50 配置 · seed 7 · 300 ステップ · 数字は公式 LIBERO predicate。括弧は幾何成功が違うときだけ。</p>
   <h1>比較・検証・λ</h1>
-  <p class="note">A は Franka、B は UR5e＋Panda グリッパ。0 はスープ、2 はサラダ。見たいマスを plus + carrier − minus で作る。plus / carrier / minus と λ / γ は下の <a href="#terms">用語</a>。</p>
+  <p class="note">A は Franka、B は UR5e＋Panda グリッパ。0 はスープ、2 はサラダ。見たいマスを <b>タスクのみ</b> + <b>ロボットのみ</b> − <b>どちらもなし</b> で作る。名前と λ / γ は下の <a href="#terms">用語</a>。</p>
 
   <nav class="toc" aria-label="このページの目次">
     <h2>このページ</h2>
     <ul>
-      <li><a href="#terms">用語　plus / carrier / λ / γ</a></li>
+      <li><a href="#terms">用語　タスクのみ / ロボットのみ / λ / γ</a></li>
       <li><a href="#a0">A0　スープ × Franka</a>
         <span class="sub">（<a href="#a0-compare">比較</a> · <a href="#a0-ablate">検証</a> · <a href="#a0-lambda">Action λ</a> · <a href="#a0-gamma">Vision λ</a> · <a href="#a0-vg">Vision γ</a> · <a href="#a0-ag">Action γ</a> · <a href="#a0-2d">2D</a>）</span></li>
       <li><a href="#a2">A2　サラダ × Franka</a>
@@ -106,31 +106,31 @@
   </nav>
 
   <h2 id="terms">用語</h2>
-  <p class="note">評価したいマス（例: A0＝スープ × Franka）を、他の3マスの LoRA で作る。その3つを plus / carrier / minus と呼ぶ。</p>
+  <p class="note">評価したいマス（例: A0＝スープ × Franka）を、他の3マスの LoRA で作る。名前は、見たいマスから見て何の情報があるか。</p>
   <div class="card">
     <table class="terms">
       <thead>
-        <tr><th></th><th>なにか</th><th>A0 のとき</th></tr>
+        <tr><th></th><th>持っている情報</th><th>A0 のとき</th></tr>
       </thead>
       <tbody>
         <tr>
-          <th>plus</th>
-          <td>同じタスク、別ロボット</td>
+          <th>タスクのみ</th>
+          <td>タスクあり・ロボットなし</td>
           <td>B0　スープ × UR5e</td>
         </tr>
         <tr>
-          <th>carrier</th>
-          <td>同じロボット、別タスク</td>
+          <th>ロボットのみ</th>
+          <td>タスクなし・ロボットあり</td>
           <td>A2　サラダ × Franka</td>
         </tr>
         <tr>
-          <th>minus</th>
-          <td>別ロボットかつ別タスク（引く方）</td>
+          <th>どちらもなし</th>
+          <td>タスクなし・ロボットなし（引く方）</td>
           <td>B2　サラダ × UR5e</td>
         </tr>
       </tbody>
     </table>
-    <p class="note">Arithmetic は plus + carrier − minus。A0 なら B0 + A2 − B2。Split は Vision=carrier、Language=plus、Action=Arithmetic。</p>
+    <p class="note">Arithmetic は タスクのみ + ロボットのみ − どちらもなし。A0 なら B0 + A2 − B2。Split は Vision=ロボットのみ、Language=タスクのみ、Action=Arithmetic。</p>
     <table class="terms">
       <thead>
         <tr><th></th><th>0</th><th>1</th></tr>
@@ -138,21 +138,21 @@
       <tbody>
         <tr>
           <th>λ</th>
-          <td>plus のまま</td>
+          <td>タスクのみのまま</td>
           <td>Arithmetic</td>
         </tr>
         <tr>
           <th>γ</th>
-          <td>carrier のまま</td>
+          <td>ロボットのみのまま</td>
           <td>Arithmetic</td>
         </tr>
       </tbody>
     </table>
-    <p class="note">λ は plus から Arithmetic へ、γ は carrier から Arithmetic へ。1 を超えたらその先、負なら逆向き。<b>Vision λ</b> / <b>Action λ</b> / <b>Vision γ</b> / <b>Action γ</b> は、そのモジュールだけ動かす。動かしていない側は Split のまま。2D は1Dの山の ±0.25。B2 の Action は山がなかったので切った。</p>
+    <p class="note">λ は タスクのみ から Arithmetic へ、γ は ロボットのみ から Arithmetic へ。1 を超えたらその先、負なら逆向き。<b>Vision λ</b> / <b>Action λ</b> / <b>Vision γ</b> / <b>Action γ</b> は、そのモジュールだけ動かす。動かしていない側は Split のまま。2D は1Dの山の ±0.25。B2 の Action は山がなかったので切った。</p>
   </div>
 
   <h2 id="a0">A0　推論タスクはスープ × Franka</h2>
-  <p class="note">plus は B0（スープ × UR5e）、carrier は A2（サラダ × Franka）、minus は B2（サラダ × UR5e）。</p>
+  <p class="note">タスクのみ は B0（スープ × UR5e）、ロボットのみ は A2（サラダ × Franka）、どちらもなし は B2（サラダ × UR5e）。</p>
 
   <div class="card">
     <h3 id="a0-compare">比較　推論で行うタスクは A0</h3>
@@ -346,9 +346,9 @@
         <div class="x-label">λ</div>
       </div>
       <div class="legend">
-        <p><b>結果</b><br>橙。最高は Vision λ=−0.25 で 22/50。<br>λ=0 の vis_plus は 15。λ=1 の vis_arith は 16。<br>λ≥2 は下がる。</p>
+        <p><b>結果</b><br>橙。最高は Vision λ=−0.25 で 22/50。<br>λ=0 の Vision=タスクのみ は 15。λ=1 の Vision=Arithmetic は 16。<br>λ≥2 は下がる。</p>
         <p>Vision: <code>W+ΔB0+λ(ΔA2−ΔB2)</code><br>Language: <code>W+ΔB0</code><br>Action: <code>W+ΔA2+ΔB0−ΔB2</code></p>
-        <p>*λ=0 は vis_plus　*λ=1 は vis_arith</p>
+        <p>*λ=0 は Vision=タスクのみ　*λ=1 は Vision=Arithmetic</p>
       </div>
     </div>
   </div>
@@ -505,7 +505,7 @@
   </div>
 
   <h2 id="a2">A2　推論タスクはサラダ × Franka</h2>
-  <p class="note">plus は B2（サラダ × UR5e）、carrier は A0（スープ × Franka）、minus は B0（スープ × UR5e）。</p>
+  <p class="note">タスクのみ は B2（サラダ × UR5e）、ロボットのみ は A0（スープ × Franka）、どちらもなし は B0（スープ × UR5e）。</p>
 
   <div class="card">
     <h3 id="a2-compare">比較　推論で行うタスクは A2</h3>
@@ -635,7 +635,7 @@
             <span style="bottom:48px">10</span>
             <span style="bottom:0">0</span>
           </div>
-          <div class="chart" role="img" aria-label="A2 の Action λ（Vision=carrier）と公式成功率">
+          <div class="chart" role="img" aria-label="A2 の Action λ（Vision=ロボットのみ）と公式成功率">
         <div class="oracle" style="--n:47"><span>Oracle</span></div>
         <div class="crossbody" style="--n:48"><span>Cross-body</span></div>
         <!-- 50 = 240px。Oracle 公式 47/50 -->
@@ -684,7 +684,7 @@
             <span style="bottom:48px">10</span>
             <span style="bottom:0">0</span>
           </div>
-          <div class="chart" role="img" aria-label="A2 の Action λ（Vision=plus）と公式成功率">
+          <div class="chart" role="img" aria-label="A2 の Action λ（Vision=タスクのみ）と公式成功率">
         <div class="oracle" style="--n:47"><span>Oracle</span></div>
         <div class="crossbody" style="--n:48"><span>Cross-body</span></div>
         <!-- 50=240px。λ=0 は Cross-body 48、λ=1 は vis_plus 41。λ=0〜5 完了。 -->
@@ -716,7 +716,7 @@
       <div class="legend">
         <p><b>結果</b><br>緑。最高は Action λ=0 で 48/50（Cross-body）。<br>λ を上げると下がる。λ=2.25 は 12、λ≥2.75 はほぼ 0。<br>λ=3.25〜5 はすべて 0。</p>
         <p>Vision: <code>W+ΔB2</code><br>Language: <code>W+ΔB2</code><br>Action: <code>W+ΔB2+λ(ΔA0−ΔB0)</code></p>
-        <p>*λ=0 は Cross-body　*λ=1 は vis_plus</p>
+        <p>*λ=0 は Cross-body　*λ=1 は Vision=タスクのみ</p>
       </div>
     </div>
   </div>
@@ -763,9 +763,9 @@
         <div class="x-label">λ</div>
       </div>
       <div class="legend">
-        <p><b>結果</b><br>橙。最高は Vision λ=0.25 で 43/50。<br>λ=0 の vis_plus は 41。λ=1 の vis_arith は 37。<br>負の λ は下がる。</p>
+        <p><b>結果</b><br>橙。最高は Vision λ=0.25 で 43/50。<br>λ=0 の Vision=タスクのみ は 41。λ=1 の Vision=Arithmetic は 37。<br>負の λ は下がる。</p>
         <p>Vision: <code>W+ΔB2+λ(ΔA0−ΔB0)</code><br>Language: <code>W+ΔB2</code><br>Action: <code>W+ΔA0+ΔB2−ΔB0</code></p>
-        <p>*λ=0 は vis_plus　*λ=1 は vis_arith</p>
+        <p>*λ=0 は Vision=タスクのみ　*λ=1 は Vision=Arithmetic</p>
       </div>
     </div>
   </div>
@@ -863,7 +863,7 @@
         <div class="x-label">γ</div>
       </div>
       <div class="legend">
-        <p><b>結果</b><br>水色。最高は Action γ=1.25 で 6/50。<br>γ=1 の split は 4。Vision=carrier のままでは低い。</p>
+        <p><b>結果</b><br>水色。最高は Action γ=1.25 で 6/50。<br>γ=1 の split は 4。Vision=ロボットのみ のままでは低い。</p>
         <p>Vision: <code>W+ΔA0</code><br>Language: <code>W+ΔB2</code><br>Action: <code>W+ΔA0+γ(ΔB2−ΔB0)</code></p>
         <p>*γ=1 は Arithmetic split</p>
       </div>
@@ -922,7 +922,7 @@
   </div>
 
   <h2 id="b0">B0　推論タスクはスープ × UR5e</h2>
-  <p class="note">plus は A0（スープ × Franka）、carrier は B2（サラダ × UR5e）、minus は A2（サラダ × Franka）。幾何成功が公式と違う行だけ括弧を付けた。</p>
+  <p class="note">タスクのみ は A0（スープ × Franka）、ロボットのみ は B2（サラダ × UR5e）、どちらもなし は A2（サラダ × Franka）。幾何成功が公式と違う行だけ括弧を付けた。</p>
 
   <div class="card">
     <h3 id="b0-compare">比較　推論で行うタスクは B0</h3>
@@ -1116,9 +1116,9 @@
         <div class="x-label">λ</div>
       </div>
       <div class="legend">
-        <p><b>結果</b><br>橙。最高は Vision λ=2 で 27/50。<br>λ=0 の vis_plus は公式 9。λ=1 の vis_arith は公式 26。<br>負の λ はほぼ 0。</p>
+        <p><b>結果</b><br>橙。最高は Vision λ=2 で 27/50。<br>λ=0 の Vision=タスクのみ は公式 9。λ=1 の Vision=Arithmetic は公式 26。<br>負の λ はほぼ 0。</p>
         <p>Vision: <code>W+ΔA0+λ(ΔB2−ΔA2)</code><br>Language: <code>W+ΔA0</code><br>Action: <code>W+ΔB2+ΔA0−ΔA2</code></p>
-        <p>*λ=0 は vis_plus　*λ=1 は vis_arith</p>
+        <p>*λ=0 は Vision=タスクのみ　*λ=1 は Vision=Arithmetic</p>
       </div>
     </div>
   </div>
@@ -1275,7 +1275,7 @@
   </div>
 
   <h2 id="b2">B2　推論タスクはサラダ × UR5e</h2>
-  <p class="note">plus は A2（サラダ × Franka）、carrier は B0（スープ × UR5e）、minus は A0（スープ × Franka）。幾何成功が公式と違う行だけ括弧を付けた。</p>
+  <p class="note">タスクのみ は A2（サラダ × Franka）、ロボットのみ は B0（スープ × UR5e）、どちらもなし は A0（スープ × Franka）。幾何成功が公式と違う行だけ括弧を付けた。</p>
 
   <div class="card">
     <h3 id="b2-compare">比較　推論で行うタスクは B2</h3>
@@ -1481,9 +1481,9 @@
         <div class="x-label">λ</div>
       </div>
       <div class="legend">
-        <p><b>結果</b><br>橙。最高は Vision λ=−1 と −0.75 で 9/50。<br>λ≤−1.75 は 0。λ=0 の vis_plus は公式 2。<br>λ=1 の vis_arith は公式 3。λ=3〜4 は未実施。</p>
+        <p><b>結果</b><br>橙。最高は Vision λ=−1 と −0.75 で 9/50。<br>λ≤−1.75 は 0。λ=0 の Vision=タスクのみ は公式 2。<br>λ=1 の Vision=Arithmetic は公式 3。λ=3〜4 は未実施。</p>
         <p>Vision: <code>W+ΔA2+λ(ΔB0−ΔA0)</code><br>Language: <code>W+ΔA2</code><br>Action: <code>W+ΔB0+ΔA2−ΔA0</code></p>
-        <p>*λ=0 は vis_plus　*λ=1 は vis_arith</p>
+        <p>*λ=0 は Vision=タスクのみ　*λ=1 は Vision=Arithmetic</p>
       </div>
     </div>
 
