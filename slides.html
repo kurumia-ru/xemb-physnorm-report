@@ -71,6 +71,13 @@
     nav.toc ul { margin: 0; padding-left: 1.2em; }
     nav.toc li { margin: 3px 0; }
     nav.toc .sub { color: #666; font-size: 13px; }
+    details.peak-vid { border: 1px solid #e6e6e6; border-radius: 8px; padding: 8px 14px 10px; margin: 10px 0 0; background: #fafafa; }
+    details.peak-vid > summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+    details.peak-vid > summary::-webkit-details-marker { color: #666; }
+    .vid-grid { display: flex; flex-wrap: wrap; gap: 20px; margin: 12px 0 4px; }
+    .vid-grid figure { margin: 0; width: 320px; }
+    .vid-grid video { width: 320px; height: 320px; background: #000; display: block; object-fit: contain; }
+    .vid-grid figcaption { font-size: 14px; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -90,7 +97,8 @@
         <span class="sub">（<a href="#b0-compare">比較</a> · <a href="#b0-ablate">検証</a> · <a href="#b0-lambda">Action λ</a> · <a href="#b0-gamma">Vision λ</a> · <a href="#b0-vg">Vision γ</a> · <a href="#b0-ag">Action γ</a> · <a href="#b0-2d">2D</a>）</span></li>
       <li><a href="#b2">B2　サラダ × UR5e</a>
         <span class="sub">（<a href="#b2-compare">比較</a> · <a href="#b2-ablate">検証</a> · <a href="#b2-lambda">Action λ</a> · <a href="#b2-gamma">Vision λ</a> · <a href="#b2-gamlam">Action λ（Vision λ=−1）</a> · <a href="#b2-vg">Vision γ</a> · <a href="#b2-ag">Action γ</a> · <a href="#b2-2d">2D</a>）</span></li>
-      <li><a href="#peaks">Oracle / Cross-body 以外の最高</a></li>
+      <li><a href="#peaks">Oracle / Cross-body 以外の最高</a>
+        <span class="sub">（<a href="#peak-videos">成功 / 失敗の動画</a>）</span></li>
     </ul>
   </nav>
 
@@ -1666,6 +1674,60 @@
       </tbody>
     </table>
     <p class="note">A0 は Oracle 34・Cross-body 33 の次。A2 の 49 と B0 の 48 は Oracle / Cross-body を超える。A2 の Vision λ=0 × Action λ=0 の 48 は Cross-body なので除く。B2 の Action 1D はすべて 0。Vision γ は 2.5 が山。</p>
+    <h3 id="peak-videos">成功 / 失敗の動画</h3>
+    <p class="note">各評価先で最高だった Vision / Action と λ / γ の組。公式判定。トグルを開くと成功 1 本と失敗 1 本。</p>
+    <details class="peak-vid">
+      <summary>A0　スープ × Franka　Action λ=1.25　32/50</summary>
+      <div class="vid-grid">
+        <figure>
+          <video src="peaks/A0_ok00.mp4" controls muted loop playsinline preload="none"></video>
+          <figcaption><b>成功　init 0</b><br>やるべきタスク：Franka でスープ。<br>実際：つかんでカゴへ。</figcaption>
+        </figure>
+        <figure>
+          <video src="peaks/A0_fail02.mp4" controls muted loop playsinline preload="none"></video>
+          <figcaption><b>失敗　init 2</b><br>やるべきタスク：Franka でスープ。<br>実際：つかめていない。</figcaption>
+        </figure>
+      </div>
+    </details>
+    <details class="peak-vid">
+      <summary>A2　サラダ × Franka　Vision λ=0.25 × Action λ=0.25　49/50</summary>
+      <div class="vid-grid">
+        <figure>
+          <video src="peaks/A2_ok00.mp4" controls muted loop playsinline preload="none"></video>
+          <figcaption><b>成功　init 0</b><br>やるべきタスク：Franka でサラダ。<br>実際：つかんでカゴへ。</figcaption>
+        </figure>
+        <figure>
+          <video src="peaks/A2_fail30.mp4" controls muted loop playsinline preload="none"></video>
+          <figcaption><b>失敗　init 30</b><br>やるべきタスク：Franka でサラダ。<br>実際：つかめていない。</figcaption>
+        </figure>
+      </div>
+    </details>
+    <details class="peak-vid">
+      <summary>B0　スープ × UR5e　Vision γ=0.5 × Action λ=2.5　48/50</summary>
+      <div class="vid-grid">
+        <figure>
+          <video src="peaks/B0_ok00.mp4" controls muted loop playsinline preload="none"></video>
+          <figcaption><b>成功　init 0</b><br>やるべきタスク：UR5e でスープ。<br>実際：つかんでカゴへ。</figcaption>
+        </figure>
+        <figure>
+          <video src="peaks/B0_fail12.mp4" controls muted loop playsinline preload="none"></video>
+          <figcaption><b>失敗　init 12</b><br>やるべきタスク：UR5e でスープ。<br>実際：カゴに入らない。</figcaption>
+        </figure>
+      </div>
+    </details>
+    <details class="peak-vid">
+      <summary>B2　サラダ × UR5e　Vision γ=2.5　24/50</summary>
+      <div class="vid-grid">
+        <figure>
+          <video src="peaks/B2_ok00.mp4" controls muted loop playsinline preload="none"></video>
+          <figcaption><b>成功　init 0</b><br>やるべきタスク：UR5e でサラダ。<br>実際：つかんでカゴへ。</figcaption>
+        </figure>
+        <figure>
+          <video src="peaks/B2_fail01.mp4" controls muted loop playsinline preload="none"></video>
+          <figcaption><b>失敗　init 1</b><br>やるべきタスク：UR5e でサラダ。<br>実際：カゴに入らない。</figcaption>
+        </figure>
+      </div>
+    </details>
   </div>
 </main>
 </body>
