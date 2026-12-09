@@ -18,6 +18,8 @@
     th { font-weight: 600; }
     thead th { background: #ffe08a; text-align: center; }
     tbody th { text-align: left; background: #fff; white-space: nowrap; font-weight: 600; }
+    tbody th.dest { white-space: normal; line-height: 1.35; }
+    tbody th.dest .who { display: block; font-weight: 400; color: #555; font-size: 12px; }
     td.weights { text-align: center; font-size: 14px; }
     td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     tr.hi td, tr.hi th { background: #fff3f3; }
@@ -1618,11 +1620,11 @@
   <div class="card">
     <table>
       <thead>
-        <tr><th></th><th>条件</th><th>Vision Encoder Weights</th><th>Language Model Weights</th><th>Action Weights</th><th>Success rate</th><th>Oracle</th><th>Cross-body</th></tr>
+        <tr><th>評価先</th><th>条件</th><th>Vision Encoder Weights</th><th>Language Model Weights</th><th>Action Weights</th><th>Success rate</th><th>Oracle</th><th>Cross-body</th></tr>
       </thead>
       <tbody>
         <tr class="hi">
-          <th>A0</th>
+          <th class="dest">A0<span class="who">スープ × Franka<br>A2 + B0 − B2</span></th>
           <td>Action λ=0.5 と 1.25<br><span class="note">2D 最高も 32（Vision γ=0.25 × Action γ=0.75）</span></td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔA2</span></td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔB0</span></td>
@@ -1632,7 +1634,7 @@
           <td class="num">33/50</td>
         </tr>
         <tr class="hi">
-          <th>A2</th>
+          <th class="dest">A2<span class="who">サラダ × Franka<br>A0 + B2 − B0</span></th>
           <td>Vision λ=0.25 × Action λ=0 と 0.25</td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔB2</span>+0.25(<span class="d">ΔA0</span>−<span class="d">ΔB0</span>)</td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔB2</span></td>
@@ -1642,7 +1644,7 @@
           <td class="num">48/50</td>
         </tr>
         <tr class="hi">
-          <th>B0</th>
+          <th class="dest">B0<span class="who">スープ × UR5e<br>B2 + A0 − A2</span></th>
           <td>Vision γ=0.5 × Action λ=2.5</td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔB2</span>+0.5(<span class="d">ΔA0</span>−<span class="d">ΔA2</span>)</td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔA0</span></td>
@@ -1652,7 +1654,7 @@
           <td class="num">12/50</td>
         </tr>
         <tr class="hi">
-          <th>B2</th>
+          <th class="dest">B2<span class="who">サラダ × UR5e<br>B0 + A2 − A0</span></th>
           <td>Vision γ=2.5<br><span class="note">γ=2.75〜5 と 2D は超えず</span></td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔB0</span>+2.5(<span class="d">ΔA2</span>−<span class="d">ΔA0</span>)</td>
           <td class="weights"><span class="w">W</span> + <span class="d">ΔA2</span></td>
