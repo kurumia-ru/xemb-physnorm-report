@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A0 と C0 から V_0 を作った held-out B0</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; background: #111; color: #eee; line-height: 1.55; }
+    h1 { font-size: 26px; margin-bottom: 8px; }
+    h2 { font-size: 20px; margin: 28px 0 8px; border-bottom: 1px solid #444; padding-bottom: 4px; }
+    h3 { font-size: 16px; margin: 20px 0 8px; }
+    p, li { max-width: 900px; }
+    table { border-collapse: collapse; margin: 8px 0 16px; }
+    th, td { border: 1px solid #444; padding: 6px 10px; text-align: left; vertical-align: top; }
+    th { background: #222; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    code { background: #222; padding: 1px 4px; border-radius: 3px; }
+    .bad { color: #f88; }
+    .ok { color: #8d8; }
+    .mid { color: #fc6; }
+    .note { color: #aaa; font-size: 14px; }
+    a { color: #9cf; }
+    html { scroll-padding-top: 12px; }
+    nav.toc { max-width: 820px; margin: 0 0 28px; padding: 16px 18px 12px; border: 1px solid #444; border-radius: 8px; background: #1a1a1a; }
+    nav.toc h2 { margin-top: 0; border: none; padding-bottom: 0; font-size: 18px; }
+    nav.toc ul { margin: 6px 0 0; padding-left: 1.2em; }
+    .grid { display: flex; flex-wrap: wrap; gap: 20px; }
+    figure { margin: 0; width: 320px; }
+    video, img.shot { width: 320px; height: 320px; background: #000; display: block; object-fit: contain; }
+    img.wide { width: min(100%, 820px); height: auto; background: #000; display: block; }
+    figcaption { font-size: 14px; margin-top: 8px; }
+    select { background: #222; color: #eee; font: inherit; padding: 6px; }
+  </style>
+</head>
+<body>
+  <h1>A0 と C0 から V_0 を作り、未学習の B0 を評価した</h1>
+  <p><a href="index.html">実験ノート目次</a> · <a href="pi05-experiment.html">前回の B0 教師あり評価</a>。2026-12-25。</p>
+  <p>はい。<b>V_0 は A0（Franka × スープ）と C0（Sawyer × スープ）から学習した</b>。B0（UR5e × スープ）のデモは学習・正規化統計・チェックポイント選択に使っていない。</p>
+
+  <nav class="toc" aria-label="このページの目次">
+    <h2>このページ</h2>
+    <ul>
+      <li><a href="#answer">何をしたか</a></li>
+      <li><a href="#v0">V_0 の作り方</a></li>
+      <li><a href="#sawyer">Sawyer の成功デモ</a></li>
+      <li><a href="#result">held-out B0 の結果</a></li>
+      <li><a href="#videos">全 50 試行の動画</a></li>
+      <li><a href="#notes">条件と読み方</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="answer">何をしたか</h2>
+  <p>A は Franka、C は Sawyer + RethinkGripper、B は UR5e + Panda。0 はスープ缶、2 はサラダドレッシング。π0.5 base に factor LoRA を載せ、身体枝 U とタスク枝 V を分けて学習した。</p>
+  <table>
+    <tr><th>組</th><th>身体</th><th>タスク</th><th>役割</th></tr>
+    <tr><td>A0</td><td>Franka</td><td>スープ</td><td>U_A と V_0 を更新</td></tr>
+    <tr><td>C0</td><td>Sawyer</td><td>スープ</td><td>U_C と V_0 を更新</td></tr>
+    <tr><td>B2</td><td>UR5e</td><td>ドレッシング</td><td>U_B と V_2 を更新</td></tr>
+    <tr><td>B0</td><td>UR5e</td><td>スープ</td><td>評価専用。使う枝は U_B と V_0</td></tr>
+  </table>
+  <p>B は task 1 データが無く、Panda 付き physnorm がある task 2 を使った。評価は UR5e に Panda ハンドを付け、各初期状態で Franka の手先開始姿勢へ合わせた。50 配置、seed 7、最大 300 ステップ。</p>
+
+  <h2 id="v0">V_0 の作り方</h2>
+  <p>学習組は A0、C0、B2。勾配の行き先は学習開始時の routing ログで確認した。</p>
+  <table>
+    <tr><th>サンプル</th><th>勾配が流れた枝</th><th>流れなかった枝</th></tr>
+    <tr><td>A0</td><td>U_A、V_0</td><td>U_C、U_B、V_2</td></tr>
+    <tr><td>C0</td><td>U_C、V_0</td><td>U_A、U_B、V_2</td></tr>
+    <tr><td>B2</td><td>U_B、V_2</td><td>U_A、U_C、V_0</td></tr>
+  </table>
+  <p>つまり V_0 は A0 と C0 の両方から更新された。B0 評価ではベースに U_B と V_0 だけを足した。U_A、U_C、V_2 は評価に使っていない。</p>
+  <p class="note">本学習は GPU 5、2026-12-25 00:15–18:51、10000 step、microbatch 4。最終損失は A0 0.00064、C0 0.0260、B2 0.00440。チェックポイントは <code>physnorm/factor_lora_acb/train.bJEgwjEt</code>。</p>
+
+  <h2 id="sawyer">Sawyer の成功デモ</h2>
+  <p>C0 は既存の clean50 ではなく、今回新しく集めた。live 実行は init 0–78 の 79 件とも把持・持ち上げ・配置に成功した。記録行動の再生で残ったのは 52 件。学習には先頭 50 件、36090 フレーム、20 Hz を使った。これはスクリプト収集の成功軌道であり、π0.5 が Sawyer を閉ループで動かした結果ではない。</p>
+  <p>開始姿勢は各配置の Franka 手先へ合わせた。対 Franka 誤差は平均 0.00137 m、姿勢は平均 0.00445 rad。Sawyer のグリッパは RethinkGripper のまま。</p>
+  <div class="grid">
+    <figure>
+      <video src="factor-acb/sawyer_c0_ep00.mp4" controls muted loop playsinline></video>
+      <figcaption><b>C0 学習デモ　episode 0</b><br>Sawyer がスープ缶をカゴへ入れる。30 秒。</figcaption>
+    </figure>
+    <figure>
+      <img class="shot" src="factor-acb/sawyer_c0_start.png" alt="Sawyer デモ開始" />
+      <figcaption>開始。缶は机上。</figcaption>
+    </figure>
+    <figure>
+      <img class="shot" src="factor-acb/sawyer_c0_end.png" alt="Sawyer デモ終了" />
+      <figcaption>終了。机上から缶が消えている。</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="result">held-out B0 の結果</h2>
+  <p>1 回目の閉ループ評価では、公式成功 <b>8/50</b>、位置判定を含む成功 <b>13/50</b>。公式成功の初期状態は 26, 27, 35, 38, 45, 47, 48, 49。位置のみ成功は 0, 4, 5, 28, 42。</p>
+  <table>
+    <tr><th>判定</th><th>1 回目</th><th>2 回目（段階指標）</th></tr>
+    <tr><td>LIBERO 公式</td><td class="num">8/50</td><td class="num">7/50</td></tr>
+    <tr><td>公式または幾何 in_basket</td><td class="num ok">13/50</td><td class="num ok">11/50</td></tr>
+    <tr><td>持ち上げ</td><td class="num">最終姿勢 lift ≥ 0.08 が 14/50</td><td class="num">最大上昇 ≥ 0.08 が 16/50</td></tr>
+    <tr><td>運搬</td><td class="num">未記録</td><td class="num">XY 変位 ≥ 0.05 が 16/50</td></tr>
+    <tr><td>把持ログ</td><td class="num">未記録</td><td class="num">9/50</td></tr>
+  </table>
+  <p>一部の試行では、UR5e が缶をつかんでカゴへ入れた。成功率は高くない。前回ページの 42/50・公式 26/50 は、B0 デモを学習に含めた教師あり評価であり、今回の held-out 結果ではない。</p>
+  <figure>
+    <img class="wide" src="factor-acb/b0_init26_sequence.png" alt="B0 init 26 の開始から投入まで" />
+    <figcaption>1 回目 init 26。公式成功。開始、把持、運搬、カゴ投入。</figcaption>
+  </figure>
+  <div class="grid">
+    <figure>
+      <video src="factor-acb/ok_init26.mp4" controls muted loop playsinline></video>
+      <figcaption><b>B0 init 26　公式成功</b><br>つかんでカゴへ。約 9.6 秒。</figcaption>
+    </figure>
+    <figure>
+      <video src="factor-acb/ok_init00.mp4" controls muted loop playsinline></video>
+      <figcaption><b>B0 init 00　位置のみ成功</b><br>カゴには入ったが、公式 predicate は立たなかった。15 秒。</figcaption>
+    </figure>
+    <figure>
+      <video src="factor-acb/fail_init01.mp4" controls muted loop playsinline></video>
+      <figcaption><b>B0 init 01　失敗</b><br>缶はほぼ動かず、カゴから遠い。15 秒。</figcaption>
+    </figure>
+  </div>
+  <p class="note">2 回目は把持・最大上昇・運搬を記録するための再評価。π0.5 の PyTorch 推論は行動チャンクごとに未固定の正規ノイズを使うので、seed 7 でも 1 回目と軌跡は一致しない。2 回目の把持ログは Panda 幅 ≤ 0.04 かつその時点の上昇 ≥ 0.03。スープ缶を持った幅が 0.054–0.062 になることがあり、この閾値は把持を少なく数える。</p>
+
+  <h2 id="videos">全 50 試行の動画</h2>
+  <p>1 回目評価の全試行。初期配置を選ぶ。</p>
+  <p>
+    <select id="trial">
+        <option value="factor-acb/ok_init00.mp4">00　位置のみ成功</option>
+        <option value="factor-acb/fail_init01.mp4">01　失敗</option>
+        <option value="factor-acb/fail_init02.mp4">02　失敗</option>
+        <option value="factor-acb/fail_init03.mp4">03　失敗</option>
+        <option value="factor-acb/ok_init04.mp4">04　位置のみ成功</option>
+        <option value="factor-acb/ok_init05.mp4">05　位置のみ成功</option>
+        <option value="factor-acb/fail_init06.mp4">06　失敗</option>
+        <option value="factor-acb/fail_init07.mp4">07　失敗</option>
+        <option value="factor-acb/fail_init08.mp4">08　失敗</option>
+        <option value="factor-acb/fail_init09.mp4">09　失敗</option>
+        <option value="factor-acb/fail_init10.mp4">10　失敗</option>
+        <option value="factor-acb/fail_init11.mp4">11　失敗</option>
+        <option value="factor-acb/fail_init12.mp4">12　失敗</option>
+        <option value="factor-acb/fail_init13.mp4">13　失敗</option>
+        <option value="factor-acb/fail_init14.mp4">14　失敗</option>
+        <option value="factor-acb/fail_init15.mp4">15　失敗</option>
+        <option value="factor-acb/fail_init16.mp4">16　失敗</option>
+        <option value="factor-acb/fail_init17.mp4">17　失敗</option>
+        <option value="factor-acb/fail_init18.mp4">18　失敗</option>
+        <option value="factor-acb/fail_init19.mp4">19　失敗</option>
+        <option value="factor-acb/fail_init20.mp4">20　失敗</option>
+        <option value="factor-acb/fail_init21.mp4">21　失敗</option>
+        <option value="factor-acb/fail_init22.mp4">22　失敗</option>
+        <option value="factor-acb/fail_init23.mp4">23　失敗</option>
+        <option value="factor-acb/fail_init24.mp4">24　失敗</option>
+        <option value="factor-acb/fail_init25.mp4">25　失敗</option>
+        <option value="factor-acb/ok_init26.mp4">26　公式成功</option>
+        <option value="factor-acb/ok_init27.mp4">27　公式成功</option>
+        <option value="factor-acb/ok_init28.mp4">28　位置のみ成功</option>
+        <option value="factor-acb/fail_init29.mp4">29　失敗</option>
+        <option value="factor-acb/fail_init30.mp4">30　失敗</option>
+        <option value="factor-acb/fail_init31.mp4">31　失敗</option>
+        <option value="factor-acb/fail_init32.mp4">32　失敗</option>
+        <option value="factor-acb/fail_init33.mp4">33　失敗</option>
+        <option value="factor-acb/fail_init34.mp4">34　失敗</option>
+        <option value="factor-acb/ok_init35.mp4">35　公式成功</option>
+        <option value="factor-acb/fail_init36.mp4">36　失敗</option>
+        <option value="factor-acb/fail_init37.mp4">37　失敗</option>
+        <option value="factor-acb/ok_init38.mp4">38　公式成功</option>
+        <option value="factor-acb/fail_init39.mp4">39　失敗</option>
+        <option value="factor-acb/fail_init40.mp4">40　失敗</option>
+        <option value="factor-acb/fail_init41.mp4">41　失敗</option>
+        <option value="factor-acb/ok_init42.mp4">42　位置のみ成功</option>
+        <option value="factor-acb/fail_init43.mp4">43　失敗</option>
+        <option value="factor-acb/fail_init44.mp4">44　失敗</option>
+        <option value="factor-acb/ok_init45.mp4">45　公式成功</option>
+        <option value="factor-acb/fail_init46.mp4">46　失敗</option>
+        <option value="factor-acb/ok_init47.mp4">47　公式成功</option>
+        <option value="factor-acb/ok_init48.mp4">48　公式成功</option>
+        <option value="factor-acb/ok_init49.mp4">49　公式成功</option>
+    </select>
+  </p>
+  <video id="player" src="factor-acb/ok_init26.mp4" controls playsinline style="width:min(100%,480px);background:#000"></video>
+  <table>
+    <tr><th>init</th><th>判定</th><th>カゴまでの水平距離</th><th>最終持ち上げ</th><th>ステップ</th><th>動画</th></tr>
+    <tr><td class="num">00</td><td class="mid">位置のみ成功</td><td class="num">8.9 cm</td><td class="num">0.141 m</td><td class="num">300</td><td><a href="factor-acb/ok_init00.mp4">動画</a></td></tr>
+    <tr><td class="num">01</td><td class="bad">失敗</td><td class="num">51.4 cm</td><td class="num">0.011 m</td><td class="num">300</td><td><a href="factor-acb/fail_init01.mp4">動画</a></td></tr>
+    <tr><td class="num">02</td><td class="bad">失敗</td><td class="num">51.1 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init02.mp4">動画</a></td></tr>
+    <tr><td class="num">03</td><td class="bad">失敗</td><td class="num">48.8 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init03.mp4">動画</a></td></tr>
+    <tr><td class="num">04</td><td class="mid">位置のみ成功</td><td class="num">2.8 cm</td><td class="num">0.112 m</td><td class="num">300</td><td><a href="factor-acb/ok_init04.mp4">動画</a></td></tr>
+    <tr><td class="num">05</td><td class="mid">位置のみ成功</td><td class="num">4.2 cm</td><td class="num">0.107 m</td><td class="num">300</td><td><a href="factor-acb/ok_init05.mp4">動画</a></td></tr>
+    <tr><td class="num">06</td><td class="bad">失敗</td><td class="num">45.8 cm</td><td class="num">0.008 m</td><td class="num">300</td><td><a href="factor-acb/fail_init06.mp4">動画</a></td></tr>
+    <tr><td class="num">07</td><td class="bad">失敗</td><td class="num">52.1 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init07.mp4">動画</a></td></tr>
+    <tr><td class="num">08</td><td class="bad">失敗</td><td class="num">52.7 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init08.mp4">動画</a></td></tr>
+    <tr><td class="num">09</td><td class="bad">失敗</td><td class="num">52.3 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init09.mp4">動画</a></td></tr>
+    <tr><td class="num">10</td><td class="bad">失敗</td><td class="num">51.8 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init10.mp4">動画</a></td></tr>
+    <tr><td class="num">11</td><td class="bad">失敗</td><td class="num">51.0 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init11.mp4">動画</a></td></tr>
+    <tr><td class="num">12</td><td class="bad">失敗</td><td class="num">51.1 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init12.mp4">動画</a></td></tr>
+    <tr><td class="num">13</td><td class="bad">失敗</td><td class="num">51.1 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init13.mp4">動画</a></td></tr>
+    <tr><td class="num">14</td><td class="bad">失敗</td><td class="num">23.9 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init14.mp4">動画</a></td></tr>
+    <tr><td class="num">15</td><td class="bad">失敗</td><td class="num">54.2 cm</td><td class="num">-0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init15.mp4">動画</a></td></tr>
+    <tr><td class="num">16</td><td class="bad">失敗</td><td class="num">34.5 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init16.mp4">動画</a></td></tr>
+    <tr><td class="num">17</td><td class="bad">失敗</td><td class="num">53.1 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init17.mp4">動画</a></td></tr>
+    <tr><td class="num">18</td><td class="bad">失敗</td><td class="num">52.6 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init18.mp4">動画</a></td></tr>
+    <tr><td class="num">19</td><td class="bad">失敗</td><td class="num">53.1 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init19.mp4">動画</a></td></tr>
+    <tr><td class="num">20</td><td class="bad">失敗</td><td class="num">51.5 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init20.mp4">動画</a></td></tr>
+    <tr><td class="num">21</td><td class="bad">失敗</td><td class="num">50.4 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init21.mp4">動画</a></td></tr>
+    <tr><td class="num">22</td><td class="bad">失敗</td><td class="num">52.6 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init22.mp4">動画</a></td></tr>
+    <tr><td class="num">23</td><td class="bad">失敗</td><td class="num">51.5 cm</td><td class="num">-0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init23.mp4">動画</a></td></tr>
+    <tr><td class="num">24</td><td class="bad">失敗</td><td class="num">52.7 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init24.mp4">動画</a></td></tr>
+    <tr><td class="num">25</td><td class="bad">失敗</td><td class="num">52.6 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init25.mp4">動画</a></td></tr>
+    <tr><td class="num">26</td><td class="ok">公式成功</td><td class="num">3.7 cm</td><td class="num">0.098 m</td><td class="num">191</td><td><a href="factor-acb/ok_init26.mp4">動画</a></td></tr>
+    <tr><td class="num">27</td><td class="ok">公式成功</td><td class="num">1.5 cm</td><td class="num">0.097 m</td><td class="num">209</td><td><a href="factor-acb/ok_init27.mp4">動画</a></td></tr>
+    <tr><td class="num">28</td><td class="mid">位置のみ成功</td><td class="num">5.4 cm</td><td class="num">0.189 m</td><td class="num">300</td><td><a href="factor-acb/ok_init28.mp4">動画</a></td></tr>
+    <tr><td class="num">29</td><td class="bad">失敗</td><td class="num">12.8 cm</td><td class="num">0.167 m</td><td class="num">300</td><td><a href="factor-acb/fail_init29.mp4">動画</a></td></tr>
+    <tr><td class="num">30</td><td class="bad">失敗</td><td class="num">52.3 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init30.mp4">動画</a></td></tr>
+    <tr><td class="num">31</td><td class="bad">失敗</td><td class="num">51.9 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init31.mp4">動画</a></td></tr>
+    <tr><td class="num">32</td><td class="bad">失敗</td><td class="num">33.0 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init32.mp4">動画</a></td></tr>
+    <tr><td class="num">33</td><td class="bad">失敗</td><td class="num">52.7 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init33.mp4">動画</a></td></tr>
+    <tr><td class="num">34</td><td class="bad">失敗</td><td class="num">50.9 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init34.mp4">動画</a></td></tr>
+    <tr><td class="num">35</td><td class="ok">公式成功</td><td class="num">3.7 cm</td><td class="num">0.090 m</td><td class="num">217</td><td><a href="factor-acb/ok_init35.mp4">動画</a></td></tr>
+    <tr><td class="num">36</td><td class="bad">失敗</td><td class="num">50.9 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init36.mp4">動画</a></td></tr>
+    <tr><td class="num">37</td><td class="bad">失敗</td><td class="num">50.9 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init37.mp4">動画</a></td></tr>
+    <tr><td class="num">38</td><td class="ok">公式成功</td><td class="num">4.2 cm</td><td class="num">0.098 m</td><td class="num">267</td><td><a href="factor-acb/ok_init38.mp4">動画</a></td></tr>
+    <tr><td class="num">39</td><td class="bad">失敗</td><td class="num">51.9 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init39.mp4">動画</a></td></tr>
+    <tr><td class="num">40</td><td class="bad">失敗</td><td class="num">51.1 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init40.mp4">動画</a></td></tr>
+    <tr><td class="num">41</td><td class="bad">失敗</td><td class="num">53.2 cm</td><td class="num">-0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init41.mp4">動画</a></td></tr>
+    <tr><td class="num">42</td><td class="mid">位置のみ成功</td><td class="num">7.6 cm</td><td class="num">0.144 m</td><td class="num">300</td><td><a href="factor-acb/ok_init42.mp4">動画</a></td></tr>
+    <tr><td class="num">43</td><td class="bad">失敗</td><td class="num">51.7 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init43.mp4">動画</a></td></tr>
+    <tr><td class="num">44</td><td class="bad">失敗</td><td class="num">52.7 cm</td><td class="num">-0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init44.mp4">動画</a></td></tr>
+    <tr><td class="num">45</td><td class="ok">公式成功</td><td class="num">3.9 cm</td><td class="num">0.099 m</td><td class="num">167</td><td><a href="factor-acb/ok_init45.mp4">動画</a></td></tr>
+    <tr><td class="num">46</td><td class="bad">失敗</td><td class="num">51.0 cm</td><td class="num">0.000 m</td><td class="num">300</td><td><a href="factor-acb/fail_init46.mp4">動画</a></td></tr>
+    <tr><td class="num">47</td><td class="ok">公式成功</td><td class="num">4.9 cm</td><td class="num">0.097 m</td><td class="num">192</td><td><a href="factor-acb/ok_init47.mp4">動画</a></td></tr>
+    <tr><td class="num">48</td><td class="ok">公式成功</td><td class="num">4.2 cm</td><td class="num">0.097 m</td><td class="num">181</td><td><a href="factor-acb/ok_init48.mp4">動画</a></td></tr>
+    <tr><td class="num">49</td><td class="ok">公式成功</td><td class="num">5.6 cm</td><td class="num">0.116 m</td><td class="num">155</td><td><a href="factor-acb/ok_init49.mp4">動画</a></td></tr>
+  </table>
+  <script>
+    const trial = document.getElementById("trial");
+    const player = document.getElementById("player");
+    trial.value = "factor-acb/ok_init26.mp4";
+    trial.onchange = () => { player.src = trial.value; player.play(); };
+  </script>
+
+  <h2 id="notes">条件と読み方</h2>
+  <ul>
+    <li>A0 は 50 件・7000 フレーム、C0 は 50 件・36090 フレーム、B2 は 50 件・7000 フレーム。どれも 20 Hz。C0 のエピソード長は揃っていない。</li>
+    <li>画像入力は全条件で agentview と手首。task 0 init 0 では agentview の外部パラメータが 3 条件で一致した。手首カメラはロボットごとに異なる。π0.5 が両方の画像を要求するため、外部カメラのみの評価はしていない。</li>
+    <li>制御は OSC_POSE、手先相対 7D、20 Hz。今回の LIBERO 既定では kp 150、出力 ±0.05 m / ±0.5 rad が 3 条件で同じだった。</li>
+    <li>UniLatent は潜在観測の整列と平行グリッパを前提にする。今回は π0.5 の factor LoRA で、Sawyer は RethinkGripper、UR5e 評価は Panda gripper。平行指でも手先形状は同一ではない。</li>
+    <li>データ収集経路、アクション制御、視点、グリッパ形状も結果に入る。身体だけの差としては読めない。</li>
+  </ul>
+  <p class="note">B0 データセットの更新時刻は 2026-11-11 のまま。serve は B2 設定の共有物理統計を読んだ。</p>
+</body>
+</html>
