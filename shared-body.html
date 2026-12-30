@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Franka から UR5e へ｜身体の共通成分を使った B0 転移</title>
+<meta name="description" content="スープ缶をかごに入れる操作を、身体ごとに共有した LoRA を使って転移。B0 のデモを使わず、LIBERO の50配置中29配置で公式成功。">
+<link rel="stylesheet" href="shared-body.css">
+</head>
+<body id="top">
+<header><nav class="wrap" aria-label="ページ内の移動">
+<a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 31h18M6 31v-5l4-4M18 31v-5l-4-4M9 18 5 9l5-2 5 10M11 6l13 3-1 5-12-3M27 15v4m-5 6v-5h10v5"/><circle cx="12" cy="20" r="4"/><circle cx="8" cy="8" r="4"/><circle cx="27" cy="12" r="3.5"/></svg>実験ノート</a>
+<div><a href="#result">結果</a><a href="#videos" hidden>動画</a><a href="#method">手法</a><a href="#setup">条件</a></div>
+</nav></header>
+<main class="wrap">
+<section id="result" class="intro">
+<div>
+<p class="label">LIBERO OBJECT &nbsp; / &nbsp; B0 &nbsp; · &nbsp; 2026.12.30</p>
+<h1>スープ缶をかごに入れる<br>動作を <span>Franka</span> から <span>UR5e</span> へ</h1>
+<p class="lead">クリームチーズとドレッシングを扱うデモから、各ロボットで共通して使う身体成分を学習した。Franka のスープ缶の操作に UR5e の身体成分を組み合わせると、<strong>50 配置のうち 29 配置で成功した。</strong></p>
+<a class="jump" href="#method">身体成分の取り出し方を見る ↓</a>
+</div>
+<div class="score">
+<div class="metric"><div><h2>LIBERO 公式成功率</h2><b>58<small>%</small></b></div><span>29 / 50 試行</span></div>
+<div class="bar" role="img" aria-label="50試行の内訳。公式成功29、位置基準のみ7、両方未達14。"><i></i><i></i><i></i></div>
+<ul class="key">
+<li><i></i>公式成功 <b>29</b><span>58%</span></li>
+<li><i></i>位置基準のみ達成 <b>7</b><span>14%</span></li>
+<li><i></i>どちらも未達 <b>14</b><span>28%</span></li>
+</ul>
+</div>
+</section>
+<details class="explain"><summary>公式成功と位置基準の違い　<span>29 / 50 と 36 / 50</span></summary>
+<p>主指標は、シミュレーターの公式判定が一度でも成功になった試行数。補助指標では、終了時に缶がかごの中心から水平 10 cm 以内、初期位置から水平 5 cm 以上移動し、かごの下端より 1 cm 以上高い場合に位置基準を満たす。</p>
+<p>位置基準を満たした 36 試行（72%）には、公式成功の全 29 試行が含まれる。残る 7 試行は公式成功に含めていない。</p></details>
+
+<section id="videos" hidden>
+<p class="label">ROLLOUTS</p>
+<h2>50 配置の動きを見る</h2>
+<div class="viewer">
+<div class="screen">
+<video aria-label="UR5e でスープ缶をかごに入れる試行" controls muted playsinline preload="metadata"></video>
+<div class="caption" aria-live="polite"><b id="trial"></b><span id="outcome"></span><a id="mp4" download>動画を保存 ↓</a></div>
+</div>
+<div class="panel">
+<div class="controls"><h3>初期配置を選択</h3><button id="prev" aria-label="前の配置">←</button><button id="next" aria-label="次の配置">→</button></div>
+<div id="filters" aria-label="判定で絞り込み" role="group">
+<button data-group="all">全件</button><button data-group="pass">公式成功</button><button data-group="close">位置のみ</button><button data-group="miss">両方未達</button>
+</div>
+<div id="grid" role="group" aria-label="初期配置番号"></div>
+<dl class="values">
+<div><dt>最大上昇量</dt><dd id="lift"></dd></div>
+<div><dt>かごまでの水平距離</dt><dd id="distance"></dd></div>
+<div><dt>ステップ数</dt><dd id="actions"></dd></div>
+</dl>
+</div>
+</div>
+<p class="note">番号は初期配置 ID。最大上昇量は缶の初期高さからの変化、水平距離は終了時の缶とかごの中心間の距離。<a href="shared-body/trials.csv" download>全試行の CSV を保存 ↓</a></p>
+</section>
+
+<section id="method">
+<p class="label">METHOD &nbsp; / &nbsp; FACTOR LoRA</p>
+<h2>身体の共通成分を使う仕組み</h2>
+<p class="question">同じロボットで複数のタスクに使う重みを学習すれば、その重みを差し引いて、別のロボットにも使える操作を取り出せるだろうか。</p>
+<article>
+<div><h3><em>01</em> 身体とタスクを分けて同時に学習</h3>
+<p>各デモに、身体用の <b class="u">U</b> とタスク用の <b class="v">V</b> を 1 つずつ割り当てる。たとえば、A1 と A2 の両方が同じ <b class="u">U<sub>A</sub></b> を更新し、A1 と B1 の両方が同じ <b class="v">V<sub>1</sub></b> を更新する。</p>
+<p>この共有によって、ロボットの違いを U に、扱う物体の違いを V に反映させることを狙った。</p>
+</div>
+<table aria-label="各デモで更新する身体成分とタスク成分">
+<thead><tr><th>身体 ＼ タスク</th><th>1<span>クリームチーズ</span></th><th>2<span>ドレッシング</span></th></tr></thead>
+<tbody>
+<tr><th>A<span>Franka</span></th><td>A1<strong><b class="u">U<sub>A</sub></b> + <b class="v">V<sub>1</sub></b></strong></td><td>A2<strong><b class="u">U<sub>A</sub></b> + <b class="v">V<sub>2</sub></b></strong></td></tr>
+<tr><th>B<span>UR5e</span></th><td>B1<strong><b class="u">U<sub>B</sub></b> + <b class="v">V<sub>1</sub></b></strong></td><td>B2<strong><b class="u">U<sub>B</sub></b> + <b class="v">V<sub>2</sub></b></strong></td></tr>
+</tbody></table>
+</article>
+<article>
+<div><h3><em>02</em> Franka の身体成分を引く</h3>
+<p>スープ缶を扱う Franka の学習済み LoRA 差分を ΔA₀ とする。ここから手順 1 の U<sub>A</sub> を層ごとに引き、残った差分をスープ缶のタスク成分 V₀ と推定した。</p></div>
+<div class="formula"><b class="v">V<sub>0</sub></b> = ΔA<sub>0</sub> − <b class="u">U<sub>A</sub></b></div>
+</article>
+<article>
+<div><h3><em>03</em> UR5e の身体成分を足す</h3>
+<p>V₀ に U<sub>B</sub> を足し、共通の π0.5 ベースモデルにこの差分を適用した。UR5e でスープ缶を扱う B0 のデモは、学習・正規化統計の計算・重みの選択のいずれにも使っていない。</p></div>
+<div class="formula">ΔB<sub>0</sub> = <b class="u">U<sub>B</sub></b> + <b class="v">V<sub>0</sub></b></div>
+</article>
+</section>
+<section id="setup">
+<p class="label">PROTOCOL</p><h2>学習と評価の条件</h2>
+<dl class="spec">
+<div><dt>共同学習</dt><dd>4 条件 × 各 50 デモ（各 7,000 フレーム、20 Hz）。各ステップで 4 条件から 4 サンプルずつ取り、条件ごとの平均損失を等しく重み付け。10,000 ステップ学習。</dd></div>
+<div><dt>LoRA の配置</dt><dd>視覚層に U、言語層に V、行動層に U と V を配置。rank 16、α 32。学習開始時に、表の組み合わせどおりに勾配が流れることを 4 条件で確認。</dd></div>
+<div><dt>シミュレーション</dt><dd>LIBERO Object のタスク 0。UR5e に Panda グリッパーを取り付け、初期の手先姿勢を Franka に合わせた。初期配置 00〜49、seed 7、各試行最大 300 ステップ。</dd></div>
+</dl>
+<aside><h3>この結果からわかること</h3><p>この条件では、B0 のデモを使わずに 50 配置中 29 配置で操作が成功した。V₀ に Franka 固有の情報がどれだけ残ったか、学習タスクを増やすほど転移が安定するかは、今回の実験だけでは判断できない。</p></aside>
+</section>
+</main>
+<footer class="wrap"><span>LIBERO OBJECT &nbsp; / &nbsp; B0</span><a href="#top">先頭へ ↑</a></footer>
+<script src="shared-body/trials.js"></script>
+<script src="shared-body.js"></script>
+</body>
+</html>
